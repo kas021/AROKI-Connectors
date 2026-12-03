@@ -20,6 +20,9 @@ from typing import Any
 
 
 COMPATIBILITY_FLOOR = "2.1.36"
+# Floors an owner-reviewed raise may target. 2.2.0 gates modules that need the
+# 2.2.0 engine features; older apps keep their installed copy.
+APPROVED_FLOORS = ("2.1.36", "2.2.0")
 PINNED_PUBLISHER_SHA256 = "4beeee75737bb3f22e190e2fa2a5205cd86b3569d0b640555302c84303dbf056"
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
@@ -148,10 +151,10 @@ def authorize_raise(
     if candidate_minimum <= baseline_minimum:
         return {"decision": "no-minimum-raise", "connectorID": connector_id, "candidateSHA256": actual_hash}
 
-    if compatibility_floor != COMPATIBILITY_FLOOR:
-        raise GateError("minimum raise requires exact compatibility floor 2.1.36")
-    if candidate_minimum != _semver(COMPATIBILITY_FLOOR, "compatibility floor"):
-        raise GateError("raised candidate minimum must equal compatibility floor 2.1.36")
+    if compatibility_floor not in APPROVED_FLOORS:
+        raise GateError("minimum raise requires exact compatibility floor 2.1.36 or 2.2.0")
+    if candidate_minimum != _semver(compatibility_floor, "compatibility floor"):
+        raise GateError("raised candidate minimum must equal compatibility floor " + compatibility_floor)
     if publisher_hash != PINNED_PUBLISHER_SHA256:
         raise GateError("pinned publisher script has drifted")
 
@@ -170,7 +173,7 @@ def authorize_raise(
         "baseMainCommit": base_commit,
         "legacyBranchCommit": legacy_commit,
         "legacyIndexSHA256": legacy_hash,
-        "minimumAppVersion": COMPATIBILITY_FLOOR,
+        "minimumAppVersion": compatibility_floor,
         "publisherScriptSHA256": PINNED_PUBLISHER_SHA256,
     }
     for key, expected in expected_fields.items():

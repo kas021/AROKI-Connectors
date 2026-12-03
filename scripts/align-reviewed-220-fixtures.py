@@ -1,0 +1,44 @@
+"""Install exact reviewed fixtures for a module that requires Aroki 2.2.0.
+
+Runs only against the 2.2.0 validator pin. The candidate digest is fixed, so a
+changed candidate cannot rewrite its own test contract. Never edits engine code.
+"""
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+connector_id = sys.argv[2]
+reviewed = {
+    "anikoto": ("0.4.0", "8e8086d43d1a2e147f307da2deae6c758465344b0b3a6385a131f1f8081007e7",
+                ("typed-graph-context-v1", "alternate-origins-v1", "selection-alternatives-v1")),
+}
+if connector_id not in reviewed:
+    raise SystemExit("No reviewed 2.2.0 fixture contract for this connector")
+version, digest, features = reviewed[connector_id]
+candidate = (root / f"connectors/{connector_id}.json").read_bytes()
+manifest = json.loads(candidate)
+if (hashlib.sha256(candidate).hexdigest() != digest or manifest.get("id") != connector_id
+        or manifest.get("version") != version or manifest.get("minimumAppVersion") != "2.2.0"
+        or manifest.get("status") != "active"
+        or any(f not in manifest.get("requiredEngineFeatures", []) for f in features)):
+    raise SystemExit("Manifest differs from the reviewed 2.2.0 release")
+tests = root / "VireoCore/Tests/VireoCoreTests"
+fixtures = Path(__file__).parent / "fixtures"
+(tests / "AniKotoConnectorTests.swift").write_bytes((fixtures / "AniKotoReleaseRouteTests-0.4.0.swift").read_bytes())
+(tests / "RolloutAniKotoCandidateTests.swift").write_bytes((fixtures / "AniKotoCandidateGraphTests-0.4.0.swift").read_bytes())
+# The pinned suite asserts no published manifest uses the 2.2.0 features yet.
+# Exempt this exact reviewed artifact only; every other manifest stays checked.
+path = tests / "AlternateOriginsTests.swift"
+source = path.read_text()
+anchor = ("        for file in files {\n"
+          "            let manifest = try ConnectorValidator.validate(manifestData: Data(contentsOf: file))\n"
+          "            XCTAssertEqual(manifest.alternateOrigins, [], file.lastPathComponent)\n")
+if source.count(anchor) != 1:
+    raise SystemExit("Pinned alternate-origins fixture drifted; review required")
+exempt = ("        for file in files {\n"
+          f'            if file.lastPathComponent == "{connector_id}.json",\n'
+          f'               Checksum.sha256Hex(of: try Data(contentsOf: file)) == "{digest}" {{ continue }}\n')
+path.write_text(source.replace(anchor, exempt + anchor[len("        for file in files {\n"):]))
+print(f"Aligned exact reviewed {connector_id} {version} fixture contract for the 2.2.0 pin; engine unchanged")

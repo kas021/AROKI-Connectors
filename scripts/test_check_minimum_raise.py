@@ -158,6 +158,28 @@ class MinimumRaiseGateTests(unittest.TestCase):
             expected_manifest_sha256=hashlib.sha256(payload).hexdigest(),
         )
 
+    def test_220_floor_needs_its_own_exact_approval(self):
+        manifest = dict(self.manifest, minimumAppVersion="2.2.0")
+        payload = json.dumps(manifest, sort_keys=True).encode()
+        sha = hashlib.sha256(payload).hexdigest()
+        args = {"manifest_bytes": payload, "expected_manifest_sha256": sha, "compatibility_floor": "2.2.0"}
+        self.assert_blocked("no owner-reviewed candidate approval", **args)
+        # An approval written for the 2.1.36 floor must not authorize a 2.2.0 raise.
+        registry = self.approval_registry()
+        registry["approvedRaises"][0]["candidateSHA256"] = sha
+        self.assert_blocked("minimumAppVersion", registry=registry, **args)
+        registry["approvedRaises"][0]["minimumAppVersion"] = "2.2.0"
+        self.assertEqual(self.authorize(registry=registry, **args)["decision"], "approved-exact-floor-raise")
+
+    def test_220_candidate_cannot_ride_the_2136_floor(self):
+        manifest = dict(self.manifest, minimumAppVersion="2.2.0")
+        payload = json.dumps(manifest, sort_keys=True).encode()
+        self.assert_blocked(
+            "must equal compatibility floor",
+            manifest_bytes=payload,
+            expected_manifest_sha256=hashlib.sha256(payload).hexdigest(),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

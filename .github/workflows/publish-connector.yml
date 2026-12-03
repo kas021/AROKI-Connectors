@@ -23,6 +23,7 @@ on:
         options:
           - unchanged
           - 2.1.36
+          - 2.2.0
 
 permissions:
   contents: write
@@ -70,7 +71,8 @@ jobs:
         uses: actions/checkout@v5
         with:
           repository: kas021/Vireo
-          ref: d153e1cd9862d97e48cc24110b2369363be575e4
+          # 2.2.0-floor modules need the 2.2.0 engine; everything else stays on the 2.1.36 engine.
+          ref: ${{ inputs.compatibility_floor == '2.2.0' && '3f862468127c517603bdcfcaba6f1445f4e9e3ef' || 'd153e1cd9862d97e48cc24110b2369363be575e4' }}
           path: Vireo
           ssh-key: ${{ secrets.VIREO_READONLY_DEPLOY_KEY }}
           persist-credentials: false
@@ -104,7 +106,7 @@ jobs:
           fi
 
       - name: Align reviewed AniKoto 0.3.8 fixture expectations
-        if: steps.candidate.outputs.changed == 'true' && inputs.connector_id == 'anikoto' && inputs.compatibility_floor != '2.1.36'
+        if: steps.candidate.outputs.changed == 'true' && inputs.connector_id == 'anikoto' && inputs.compatibility_floor == 'unchanged'
         run: python3 AROKI-Connectors/scripts/align-anikoto-038-fixtures.py Vireo
 
       - name: Align exact reviewed 2.1.36 module fixtures
@@ -113,12 +115,18 @@ jobs:
           CONNECTOR_ID: ${{ inputs.connector_id }}
         run: python3 AROKI-Connectors/scripts/align-reviewed-2136-fixtures.py Vireo "$CONNECTOR_ID"
 
+      - name: Align exact reviewed 2.2.0 module fixtures
+        if: steps.candidate.outputs.changed == 'true' && inputs.compatibility_floor == '2.2.0'
+        env:
+          CONNECTOR_ID: ${{ inputs.connector_id }}
+        run: python3 AROKI-Connectors/scripts/align-reviewed-220-fixtures.py Vireo "$CONNECTOR_ID"
+
       - name: Align reviewed Anime-Sama 0.3.2 policy fixture
-        if: steps.candidate.outputs.changed == 'true' && inputs.connector_id == 'anime-sama-expansion' && inputs.compatibility_floor != '2.1.36'
+        if: steps.candidate.outputs.changed == 'true' && inputs.connector_id == 'anime-sama-expansion' && inputs.compatibility_floor == 'unchanged'
         run: python3 AROKI-Connectors/scripts/align-anime-sama-032-fixtures.py Vireo
 
       - name: Align reviewed Synthetiq Anime 0.1.4 policy and card fixtures
-        if: steps.candidate.outputs.changed == 'true' && inputs.connector_id == 'synthetiq-anime-testing' && inputs.compatibility_floor != '2.1.36'
+        if: steps.candidate.outputs.changed == 'true' && inputs.connector_id == 'synthetiq-anime-testing' && inputs.compatibility_floor == 'unchanged'
         run: python3 AROKI-Connectors/scripts/align-synthetiq-anime-014-fixtures.py Vireo
 
       - name: Add reviewed AniKage 0.3.6 URL-shape regressions
@@ -126,7 +134,7 @@ jobs:
         run: python3 AROKI-Connectors/scripts/align-anikage-036-fixtures.py Vireo
 
       - name: Align reviewed Flux 0.1.4 strict-policy and route fixtures
-        if: steps.candidate.outputs.changed == 'true' && inputs.connector_id == 'synthetiq-anime-direct' && inputs.compatibility_floor != '2.1.36'
+        if: steps.candidate.outputs.changed == 'true' && inputs.connector_id == 'synthetiq-anime-direct' && inputs.compatibility_floor == 'unchanged'
         run: python3 AROKI-Connectors/scripts/align-flux-014-fixtures.py Vireo
 
       - name: Verify reviewed Synthetiq One retirement fixture
@@ -158,9 +166,10 @@ jobs:
           swift build --package-path Vireo/VireoCore --product vireo-tool
           swift test --package-path Vireo/VireoCore
 
-      - name: Authorize an exact reviewed 2.1.36 migration
-        if: steps.candidate.outputs.changed == 'true' && inputs.compatibility_floor == '2.1.36'
+      - name: Authorize an exact reviewed minimum-version migration
+        if: steps.candidate.outputs.changed == 'true' && inputs.compatibility_floor != 'unchanged'
         env:
+          FLOOR: ${{ inputs.compatibility_floor }}
           CONNECTOR_ID: ${{ inputs.connector_id }}
           CANDIDATE_COMMIT: ${{ inputs.candidate_ref }}
           OBSERVED_COMMIT: ${{ steps.candidate.outputs.commit }}
@@ -191,7 +200,7 @@ jobs:
             --connector-id "$CONNECTOR_ID" \
             --candidate "Vireo/connectors/$CONNECTOR_ID.json" \
             --index "$PUBLIC_ROOT/index.json" --registry "$REGISTRY" \
-            --compatibility-floor 2.1.36 \
+            --compatibility-floor "$FLOOR" \
             --expected-candidate-commit "$CANDIDATE_COMMIT" \
             --observed-candidate-commit "$OBSERVED_COMMIT" \
             --expected-manifest-sha256 "$EXPECTED_MANIFEST_SHA256" \
@@ -199,12 +208,17 @@ jobs:
             --legacy-branch-commit "$LEGACY_COMMIT" \
             --legacy-index-sha256 "$LEGACY_INDEX_SHA" \
             --publisher-script "$ORIGINAL_PUBLISHER"
-          PATCH_SHA=$(shasum -a 256 "$PUBLIC_ROOT/scripts/reviewed-2136-guard.patch" | awk '{print $1}')
-          test "$PATCH_SHA" = face11a6e7d48cd490a9776112877366ab26b7d85871a97b23b97301b138ba8c
-          git -C Vireo apply --check "$PUBLIC_ROOT/scripts/reviewed-2136-guard.patch"
-          git -C Vireo apply "$PUBLIC_ROOT/scripts/reviewed-2136-guard.patch"
+          case "$FLOOR" in
+            2.1.36) PATCH="$PUBLIC_ROOT/scripts/reviewed-2136-guard.patch"; PATCH_PIN=face11a6e7d48cd490a9776112877366ab26b7d85871a97b23b97301b138ba8c ;;
+            2.2.0) PATCH="$PUBLIC_ROOT/scripts/reviewed-220-guard.patch"; PATCH_PIN=61cbf8cbdbc2b67fc8633144421a9821b83fd4d90775e42011956dfaf192a101 ;;
+            *) echo "Unsupported compatibility floor." >&2; exit 64 ;;
+          esac
+          PATCH_SHA=$(shasum -a 256 "$PATCH" | awk '{print $1}')
+          test "$PATCH_SHA" = "$PATCH_PIN"
+          git -C Vireo apply --check "$PATCH"
+          git -C Vireo apply "$PATCH"
           {
-            echo "AROKI_COMPATIBILITY_FLOOR=2.1.36"
+            echo "AROKI_COMPATIBILITY_FLOOR=$FLOOR"
             echo "AROKI_MINIMUM_RAISE_HELPER=$PUBLIC_ROOT/scripts/check_minimum_raise.py"
             echo "AROKI_MINIMUM_RAISE_REGISTRY=$REGISTRY"
             echo "AROKI_EXPECTED_CANDIDATE_COMMIT=$CANDIDATE_COMMIT"
