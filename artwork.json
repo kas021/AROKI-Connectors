@@ -11,16 +11,16 @@
       "id" : "anikoto",
       "language" : "en",
       "manifest" : {
-        "path" : "connectors\/anikoto\/releases\/4291e995260d78531c4f2546242cfd4fa74e6a2abdd92ae11e013be4d1e26279\/connector.json",
-        "sha256" : "4291e995260d78531c4f2546242cfd4fa74e6a2abdd92ae11e013be4d1e26279",
-        "signature" : "NwjVI7wtLnnZLqrotL2CNi4MtM2GnCUc1SeBwk9hgT2+edvsTgF6l4DBRQOf12OjsCrqQJetT3EX7a2UvjWfCA=="
+        "path" : "connectors\/anikoto\/releases\/8e8086d43d1a2e147f307da2deae6c758465344b0b3a6385a131f1f8081007e7\/connector.json",
+        "sha256" : "8e8086d43d1a2e147f307da2deae6c758465344b0b3a6385a131f1f8081007e7",
+        "signature" : "dx66VSbmn58FH902rlxVhnCfRHfNpMfs7TXy0kGYFHhZv5VLhOS+6rzgFS9+0hf31VNdK2iuBt2dYdzAaibJDQ=="
       },
-      "minimumAppVersion" : "2.1.36",
+      "minimumAppVersion" : "2.2.0",
       "name" : "AniKoto",
-      "releaseNotes" : "0.3.13: follows the source's move to anikototv.bz. Adds the new address to the allowed hosts and accepts saved title links from either address. Routes, title matching and audio handling are unchanged from 0.3.12. Measured on 14 Nov 2026 at 36 of 47 available titles (middle episode); spoken language and device playback were not verified.",
+      "releaseNotes" : "0.4.0 needs Aroki 2.2.0 or newer. More titles find their stream: the title is matched by the AniList number AniKoto publishes, then by name, year and format with safer handling of season numbers, series prefixes and year suffixes, then by exact name and year. A wrong season is never accepted. A name match never overrides a different AniList number. AniKoto's other two addresses are used automatically if the main one cannot be reached, and saved titles keep working. Search, episodes and Sub\/Dub handling are unchanged. No new hosts.",
       "releaseTrack" : "beta",
       "status" : "active",
-      "version" : "0.3.13"
+      "version" : "0.4.0"
     },
     {
       "contentRating" : "unknown",
@@ -328,10 +328,10 @@
     }
   ],
   "enabled" : true,
-  "generatedAt" : 1795655851,
+  "generatedAt" : 1796338860,
   "name" : "AROKI Connectors",
   "publicKey" : "BYKainAr2pxVfWxSSQJHG79Xl\/mnkTuIl1ujEmR+1V4=",
   "repositoryID" : "aroki-connectors",
   "schemaVersion" : 1,
-  "signature" : "e3OYA0Yh4Kp0oItFO1b1q1+yCm8w2zUUtvPWxE2l3AH2u0ciDAcd2J\/0ZnbHYdIeLvdfjvXQENUFrnzsr5AMDw=="
+  "signature" : "qTucc3PZ097jDvl18VdIgn7hx5Pcrvwweau27p5jY7caej8Va4c\/DyInaAmqZGOguhqldcqCilNf1UTQWvNXBg=="
 }
