@@ -30,7 +30,13 @@ let catalogue = try RepositoryArtworkCatalogue.verify(data: signed, for: index)
 guard catalogue.count == count, count == 14 else { throw ValidationError("artwork", "Unexpected logo coverage") }
 let temporary = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
 defer { try? FileManager.default.removeItem(at: temporary) }
-let store = try ConnectorStore(rootDirectory: temporary, appVersion: SemanticVersion("2.1.36")!)
+// The install simulation runs as the newest app the feed serves. A 2.2.0-floor
+// module cannot install on 2.1.36 by design, so that lane simulates 2.2.0.
+let simulatedAppVersion = ProcessInfo.processInfo.environment["AROKI_SIMULATED_APP_VERSION"] ?? "2.1.36"
+guard ["2.1.36", "2.2.0"].contains(simulatedAppVersion), let appVersion = SemanticVersion(simulatedAppVersion) else {
+    throw ValidationError("artwork", "Unsupported simulated app version")
+}
+let store = try ConnectorStore(rootDirectory: temporary, appVersion: appVersion)
 for entry in index.connectors {
     let manifest = try Data(contentsOf: root.appendingPathComponent(entry.manifest.path))
     _ = try RepositoryIndexVerifier.verifyAndCrossCheck(manifestData: manifest, entry: entry, indexPublicKey: index.publicKey)

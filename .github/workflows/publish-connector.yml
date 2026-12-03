@@ -244,6 +244,7 @@ jobs:
         if: steps.candidate.outputs.changed == 'true'
         env:
           AROKI_CONNECTOR_PRIVATE_KEY: ${{ secrets.AROKI_CONNECTOR_PRIVATE_KEY }}
+          AROKI_SIMULATED_APP_VERSION: ${{ inputs.compatibility_floor == '2.2.0' && '2.2.0' || '2.1.36' }}
         run: |
           set -euo pipefail
           swift run --package-path AROKI-Connectors/scripts/artwork PublishArtwork "$PWD/AROKI-Connectors"
