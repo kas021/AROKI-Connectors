@@ -3,7 +3,7 @@
   "id": "animeunity-it",
   "familyID": "animeunity-it",
   "name": "AnimeUnity (ITA)",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "minimumAppVersion": "2.1.36",
   "contentType": "video",
   "language": "it",
@@ -15,8 +15,8 @@
     "note": "First published on 22 Nov 2026 without the owner's authorization; reviewed and kept at the owner's request on 26 Nov 2026 after testing. Not a rights determination."
   },
   "allowedHosts": [
-    "animeunity.cx",
-    "img.animeunity.cx",
+    "animeunity.cv",
+    "img.animeunity.cv",
     "vixcloud.cc",
     "*.vix-content.net"
   ],
@@ -43,11 +43,11 @@
     "search": {
       "request": {
         "method": "GET",
-        "urlTemplate": "https://animeunity.cx/api/archive?query={query}",
+        "urlTemplate": "https://animeunity.cv/api/archive?query={query}",
         "headers": {
           "Accept": "application/json",
           "X-Requested-With": "XMLHttpRequest",
-          "Referer": "https://animeunity.cx/archive"
+          "Referer": "https://animeunity.cv/archive"
         }
       },
       "response": {
@@ -79,7 +79,7 @@
     "details": {
       "request": {
         "method": "GET",
-        "urlTemplate": "https://animeunity.cx/anime/{titleID}-a",
+        "urlTemplate": "https://animeunity.cv/anime/{titleID}-a",
         "headers": {
           "Accept": "text/html"
         }
@@ -107,11 +107,11 @@
     "episodes": {
       "request": {
         "method": "GET",
-        "urlTemplate": "https://animeunity.cx/api/anime/{titleID}/episodes?start={offset}&limit={limit}",
+        "urlTemplate": "https://animeunity.cv/api/anime/{titleID}/episodes?start={offset}&limit={limit}",
         "headers": {
           "Accept": "application/json",
           "X-Requested-With": "XMLHttpRequest",
-          "Referer": "https://animeunity.cx/"
+          "Referer": "https://animeunity.cv/"
         }
       },
       "response": {
@@ -164,11 +164,11 @@
             {
               "request": {
                 "method": "GET",
-                "urlTemplate": "https://animeunity.cx/api/episodes/{episodeID}/downloads",
+                "urlTemplate": "https://animeunity.cv/api/episodes/{episodeID}/downloads",
                 "headers": {
                   "Accept": "application/json",
                   "X-Requested-With": "XMLHttpRequest",
-                  "Referer": "https://animeunity.cx/"
+                  "Referer": "https://animeunity.cv/"
                 }
               },
               "response": {
@@ -191,10 +191,10 @@
             {
               "request": {
                 "method": "GET",
-                "urlTemplate": "https://animeunity.cx/anime/{titleID}-a/{video}",
+                "urlTemplate": "https://animeunity.cv/anime/{titleID}-a/{video}",
                 "headers": {
                   "Accept": "text/html",
-                  "Referer": "https://animeunity.cx/"
+                  "Referer": "https://animeunity.cv/"
                 }
               },
               "response": {
@@ -223,7 +223,7 @@
                 "follow": "embed",
                 "headers": {
                   "Accept": "text/html",
-                  "Referer": "https://animeunity.cx/"
+                  "Referer": "https://animeunity.cv/"
                 }
               },
               "response": {
@@ -252,7 +252,7 @@
                 "follow": "embed",
                 "headers": {
                   "Accept": "text/html",
-                  "Referer": "https://animeunity.cx/"
+                  "Referer": "https://animeunity.cv/"
                 }
               },
               "response": {
@@ -300,11 +300,11 @@
             {
               "request": {
                 "method": "GET",
-                "urlTemplate": "https://animeunity.cx/api/episodes/{episodeID}/downloads",
+                "urlTemplate": "https://animeunity.cv/api/episodes/{episodeID}/downloads",
                 "headers": {
                   "Accept": "application/json",
                   "X-Requested-With": "XMLHttpRequest",
-                  "Referer": "https://animeunity.cx/"
+                  "Referer": "https://animeunity.cv/"
                 }
               },
               "response": {
@@ -327,10 +327,10 @@
             {
               "request": {
                 "method": "GET",
-                "urlTemplate": "https://animeunity.cx/anime/{titleID}-a/{video}",
+                "urlTemplate": "https://animeunity.cv/anime/{titleID}-a/{video}",
                 "headers": {
                   "Accept": "text/html",
-                  "Referer": "https://animeunity.cx/"
+                  "Referer": "https://animeunity.cv/"
                 }
               },
               "response": {
@@ -359,7 +359,7 @@
                 "follow": "embed",
                 "headers": {
                   "Accept": "text/html",
-                  "Referer": "https://animeunity.cx/"
+                  "Referer": "https://animeunity.cv/"
                 }
               },
               "response": {
@@ -388,7 +388,7 @@
                 "follow": "embed",
                 "headers": {
                   "Accept": "text/html",
-                  "Referer": "https://animeunity.cx/"
+                  "Referer": "https://animeunity.cv/"
                 }
               },
               "response": {
@@ -436,11 +436,11 @@
             {
               "request": {
                 "method": "GET",
-                "urlTemplate": "https://animeunity.cx/api/episodes/{episodeID}/downloads",
+                "urlTemplate": "https://animeunity.cv/api/episodes/{episodeID}/downloads",
                 "headers": {
                   "Accept": "application/json",
                   "X-Requested-With": "XMLHttpRequest",
-                  "Referer": "https://animeunity.cx/"
+                  "Referer": "https://animeunity.cv/"
                 }
               },
               "response": {
@@ -463,10 +463,10 @@
             {
               "request": {
                 "method": "GET",
-                "urlTemplate": "https://animeunity.cx/anime/{titleID}-a/{video}",
+                "urlTemplate": "https://animeunity.cv/anime/{titleID}-a/{video}",
                 "headers": {
                   "Accept": "text/html",
-                  "Referer": "https://animeunity.cx/"
+                  "Referer": "https://animeunity.cv/"
                 }
               },
               "response": {
@@ -495,7 +495,7 @@
                 "follow": "embed",
                 "headers": {
                   "Accept": "text/html",
-                  "Referer": "https://animeunity.cx/"
+                  "Referer": "https://animeunity.cv/"
                 }
               },
               "response": {
@@ -524,7 +524,7 @@
                 "follow": "embed",
                 "headers": {
                   "Accept": "text/html",
-                  "Referer": "https://animeunity.cx/"
+                  "Referer": "https://animeunity.cv/"
                 }
               },
               "response": {
@@ -563,5 +563,5 @@
       ]
     }
   },
-  "releaseNotes": "0.1.1: no resolver change. Corrects the authorization note: this module was first published on 22 Nov 2026 without the owner's authorization; the owner reviewed it and asked to keep it on 26 Nov 2026 after testing. AnimeUnity Italian anime catalogue. Sub plays the site's JPN version (Japanese audio, normally with Italian subtitles); Dub plays the site's ITA version (Italian audio). The audio version is picked from the site's own per-episode language list and checked again on the episode page, so a Dub request never returns the Japanese version and a Sub request never returns the Italian dub. Known limit: Dub reads only the first entry of that list, so an episode the site lists as JPN first and ITA second offers no Dub stream although the dub exists. Video is HLS from VixCloud. Measured 26 Nov 2026 with the 2.1.36 engine tool, middle episode: 21 of 25 sampled titles played with automatic audio; Dub resolved for 7 of 10 titles the site lists with an Italian version. Italian-only titles play only when Dub is asked. Search uses the site's own titles, so some names are not found. Genres are not shown. Device playback, subtitle presence and spoken language were not verified."
+  "releaseNotes": "0.1.2: AnimeUnity moved from animeunity.cx to animeunity.cv, so the module stopped working. It now uses the new address; nothing else about how shows, episodes or video are found has changed, and saved shows keep working because the site kept its show and episode numbers. AnimeUnity Italian anime catalogue. Sub plays the site's JPN version (Japanese audio, normally with Italian subtitles); Dub plays the site's ITA version (Italian audio). The audio version is picked from the site's own per-episode language list and checked again on the episode page, so a Dub request never returns the Japanese version and a Sub request never returns the Italian dub. Known limit: Dub reads only the first entry of that list, so an episode the site lists as JPN first and ITA second offers no Dub stream although the dub exists. Video is HLS from VixCloud. Checked 10 Dec 2026 with the 2.1.36 engine tool: Naruto played in Sub and Dub; a Japanese-only show offered no Dub and an Italian-only show offered no Sub, as intended; plus a 50-show anime sample. Search uses the site's own titles, so some names are not found. Genres are not shown. Device playback, subtitle presence and spoken language were not verified."
 }
