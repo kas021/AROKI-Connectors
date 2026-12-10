@@ -3,20 +3,11 @@
   "id": "anime-sama-expansion",
   "familyID": "anime-sama-expansion",
   "name": "Anime-Sama",
-  "version": "0.3.1",
-  "minimumAppVersion": "2.0.36",
+  "version": "0.3.4",
+  "minimumAppVersion": "2.1.36",
   "requiredEngineFeatures": [
     "literal-selection-v1",
-    "literal-declarations-v1",
-    "nested-array-data-v1",
-    "aligned-episode-panels-v1",
-    "unique-nested-call-v1",
-    "literal-text-encoding-v1",
-    "multiple-literal-scripts-v1",
-    "named-episode-groups-v1",
-    "literal-object-projection-v1",
-    "bounded-mirrors-v1",
-    "literal-tab-strings-v1"
+    "literal-object-projection-v1"
   ],
   "contentType": "video",
   "language": "fr",
@@ -30,9 +21,10 @@
   "allowedHosts": [
     "anime-sama.to",
     "cdn.jsdelivr.net",
-    "video.sibnet.ru",
-    "*.sibnet.ru",
-    "ansembed.net"
+    "ansembed.net",
+    "vidmoly.net",
+    "vidmoly.to",
+    "vidmoly.biz"
   ],
   "capabilities": [
     "discovery",
@@ -66,10 +58,10 @@
             "maxPages": 25
           },
           "items": {
-            "collection": "a[href*=/catalogue/]",
+            "collection": "div.as-carte-oeuvre:has(.as-carte-badges span.as-badge-anime),div.as-carte-oeuvre:has(.as-carte-badges span.as-badge-film)",
             "fields": {
               "sourceID": {
-                "selector": "a",
+                "selector": "a.as-carte-lien",
                 "part": "attr",
                 "attr": "href",
                 "transforms": [
@@ -84,8 +76,13 @@
                 ]
               },
               "title": {
-                "selector": "h2.card-title",
-                "part": "text"
+                "selector": "h3.as-carte-titre",
+                "part": "text",
+                "transforms": [
+                  {
+                    "op": "trim"
+                  }
+                ]
               },
               "posterURL": {
                 "selector": "img",
@@ -111,10 +108,10 @@
         "maxPages": 25
       },
       "items": {
-        "collection": "a[href*=/catalogue/]",
+        "collection": "div.as-carte-oeuvre:has(.as-carte-badges span.as-badge-anime),div.as-carte-oeuvre:has(.as-carte-badges span.as-badge-film)",
         "fields": {
           "sourceID": {
-            "selector": "a",
+            "selector": "a.as-carte-lien",
             "part": "attr",
             "attr": "href",
             "transforms": [
@@ -129,8 +126,13 @@
             ]
           },
           "title": {
-            "selector": "h2.card-title",
-            "part": "text"
+            "selector": "h3.as-carte-titre",
+            "part": "text",
+            "transforms": [
+              {
+                "op": "trim"
+              }
+            ]
           },
           "posterURL": {
             "selector": "img",
@@ -163,181 +165,120 @@
     "episodes": {
       "request": {
         "method": "GET",
-        "urlTemplate": "https://anime-sama.to/catalogue/{titleID}/"
+        "urlTemplate": "https://anime-sama.to/catalogue/{titleID}/saison1/vostfr/",
+        "headers": {
+          "Referer": "https://anime-sama.to/"
+        }
       },
       "response": {
         "format": "literal-selection",
-        "maxScripts": 4,
-        "scriptSelector": "#sousBlocMiddle .flex-wrap > script:containsData(panneauAnime)",
+        "scriptSelector": "html:has(script:containsData(resetListe();\n\t\t\tfinirListe(1);)) script[data-source=bdd]",
         "selection": {
-          "kind": "calls",
-          "name": "panneauAnime"
+          "kind": "assignment",
+          "name": "eps1"
         }
       },
       "extract": {
-        "collection": "calls[*]",
+        "collection": "value[*]",
         "fields": {
           "episodeID": {
-            "path": "[0]"
-          },
-          "seasonNumber": {
-            "path": "[0]",
+            "path": "@",
             "transforms": [
               {
-                "op": "firstInteger"
-              }
-            ],
-            "fallbacks": [
-              {
-                "literal": "0"
+                "op": "removePrefix",
+                "value": "lien:"
               }
             ]
           }
         }
-      },
-      "panels": {
-        "listURL": {
-          "path": "[1]",
-          "transforms": [
-            {
-              "op": "template",
-              "value": "{value}/episodes.js"
-            },
-            {
-              "op": "absolutize"
-            }
-          ]
-        },
-        "variant": {
-          "path": "[1]",
-          "transforms": [
-            {
-              "op": "lastPathComponent"
-            },
-            {
-              "op": "replaceFirst",
-              "find": "vostfr",
-              "with": "sub"
-            },
-            {
-              "op": "replaceFirst",
-              "find": "vf",
-              "with": "dub"
-            }
-          ]
-        },
-        "response": {
-          "format": "literal-tab-declarations"
-        },
-        "arrays": [
-          "eps3[*]",
-          "eps1[*]",
-          "eps2[*]"
-        ],
-        "maxPanels": 50,
-        "headers": {
-          "Referer": "https://anime-sama.to/"
-        }
       }
     },
     "streams": {
-      "mirrors": [
+      "variants": [
+        "sub"
+      ],
+      "finalMediaPolicy": "public-https",
+      "steps": [
         {
-          "variants": [
-            "sub",
-            "dub"
-          ],
-          "inputHosts": [
-            "video.sibnet.ru"
-          ],
-          "finalMediaPolicy": "public-https",
-          "steps": [
-            {
-              "request": {
-                "method": "GET",
-                "follow": "episodeURL",
-                "headers": {
-                  "Referer": "https://anime-sama.to/"
-                }
-              },
-              "response": {
-                "format": "literal-selection",
-                "textEncoding": "windows-1251",
-                "scriptSelector": "script:containsData(player.src)",
-                "selection": {
-                  "kind": "unique-nested-call",
-                  "name": "player.src"
-                }
-              },
-              "extract": {
-                "collection": "calls[0][0][*]",
-                "fields": {
-                  "url": {
-                    "path": "src",
-                    "transforms": [
-                      {
-                        "op": "absolutize"
-                      }
-                    ]
-                  },
-                  "mediaTypeHint": {
-                    "literal": "mp4"
-                  }
-                }
+          "request": {
+            "method": "GET",
+            "urlTemplate": "https://anime-sama.to/catalogue/{titleID}/saison1/vostfr/",
+            "headers": {
+              "Referer": "https://anime-sama.to/"
+            }
+          },
+          "response": {
+            "format": "html"
+          },
+          "extract": {
+            "context": {
+              "jeton": {
+                "selector": "script[data-source=bdd]",
+                "part": "scriptAssignment",
+                "var": "epsJeton"
               }
             }
-          ]
+          }
         },
         {
-          "variants": [
-            "sub",
-            "dub"
-          ],
-          "inputHosts": [
-            "ansembed.net"
-          ],
-          "finalMediaPolicy": "public-https",
-          "steps": [
-            {
-              "request": {
-                "method": "GET",
-                "follow": "episodeURL",
-                "headers": {
-                  "Referer": "https://anime-sama.to/"
-                }
-              },
-              "response": {
-                "format": "literal-selection",
-                "scriptSelector": "script:containsData(player.setup)",
-                "selection": {
-                  "kind": "call-object-fields",
-                  "name": "player.setup",
-                  "properties": [
-                    "sources"
-                  ]
-                }
-              },
-              "extract": {
-                "collection": "value.sources[*]",
-                "fields": {
-                  "url": {
-                    "path": "file",
-                    "transforms": [
-                      {
-                        "op": "absolutize"
-                      }
-                    ]
-                  },
-                  "mediaTypeHint": {
-                    "literal": "hls"
-                  }
-                }
+          "request": {
+            "method": "GET",
+            "urlTemplate": "https://anime-sama.to/api/lien.php?j={jeton}&l={episodeID}",
+            "headers": {
+              "Referer": "https://anime-sama.to/",
+              "Accept": "application/json"
+            }
+          },
+          "response": {
+            "format": "json"
+          },
+          "extract": {
+            "context": {
+              "embed": {
+                "kind": "url",
+                "path": "u"
               }
             }
-          ]
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "follow": "embed",
+            "headers": {
+              "Referer": "https://anime-sama.to/"
+            }
+          },
+          "response": {
+            "format": "literal-selection",
+            "scriptSelector": "script:containsData(player.setup)",
+            "selection": {
+              "kind": "call-object-fields",
+              "name": "player.setup",
+              "properties": [
+                "sources"
+              ]
+            }
+          },
+          "extract": {
+            "collection": "value.sources[*]",
+            "fields": {
+              "url": {
+                "path": "file",
+                "transforms": [
+                  {
+                    "op": "absolutize"
+                  }
+                ]
+              },
+              "mediaTypeHint": {
+                "literal": "hls"
+              }
+            }
+          }
         }
       ]
     }
   },
-  "releaseNotes": "Owner-approved public availability for Aroki 2.0.36+. Native panel, ordinal episode, Sibnet and literal Ansembed support. Playback and seeking have been demonstrated on selected titles; some routes, including the previously sampled Black Torch middle episode, may time out. Full device, language and offline certification remain incomplete."
+  "releaseNotes": "0.3.4 repairs playback after Anime-Sama changed how it lists episodes (12 November 2026). What it plays now: Season 1 only, in VOSTFR only (Japanese audio with French subtitles, shown as Sub), through the site's Vidmoly player. Not available in this version: Season 2 and later, films, OAV, specials, \"Kai\" and other edits, and VF (French dub). VF is never played in place of VOSTFR, and a Dub request returns nothing. Searching for a later season (for example \"Saison 2\") still opens the series' Season 1 list, so pick episodes knowing they are Season 1. Shows whose Season 1 page uses special or custom episode numbering show no episodes rather than wrongly numbered ones. Your saved shows still open, but episodes saved in progress with 0.3.3 will not resume: reopen them from the episode list. The site's address is unchanged (anime-sama.to; its other official addresses redirect there). Measured 10 December 2026 on a 20-show French sample: search, episode lists, stream links and the start of the video stream. Not verified: full playback on a device, spoken language, subtitles, and the site's other video players."
 }
