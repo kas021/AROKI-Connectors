@@ -125,6 +125,10 @@ jobs:
         if: steps.candidate.outputs.changed == 'true' && inputs.connector_id == 'anime-sama-expansion' && inputs.compatibility_floor == 'unchanged'
         run: python3 AROKI-Connectors/scripts/align-anime-sama-032-fixtures.py Vireo
 
+      - name: Align reviewed AniWorld 0.3.3 policy fixture
+        if: steps.candidate.outputs.changed == 'true' && inputs.connector_id == 'aniworld-expansion' && inputs.compatibility_floor == 'unchanged'
+        run: python3 AROKI-Connectors/scripts/align-aniworld-033-fixtures.py Vireo
+
       - name: Align reviewed Synthetiq Anime 0.1.4 policy and card fixtures
         if: steps.candidate.outputs.changed == 'true' && inputs.connector_id == 'synthetiq-anime-testing' && inputs.compatibility_floor == 'unchanged'
         run: python3 AROKI-Connectors/scripts/align-synthetiq-anime-014-fixtures.py Vireo
