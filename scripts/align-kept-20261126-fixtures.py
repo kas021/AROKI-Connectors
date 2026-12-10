@@ -38,8 +38,79 @@ REVIEWED = {
     },
 }
 
+# Reviewed later updates of the kept modules. Each is pinned by exact bytes and must equal its
+# published predecessor except for version, releaseNotes and the reviewed host move.
+REVIEWED_HOST_MOVES = {
+    "animeunity-it": {
+        "sha256": "f68ddde97b6e9f0f4c26d275e5c63b0402a43d1d957da25fa14d739d571e2ef2",
+        "version": "0.1.2",
+        "published_sha256": "6e186e2ac5a2767a44ce9794e330d0911c19f2a8be5a10520202e4905ebf5cd9",
+        "published_version": "0.1.1",
+        "old_host": "animeunity.cx",
+        "new_host": "animeunity.cv",
+        "test_class": "AnimeUnityIT012HostMoveTests",
+    },
+}
+
 root = Path(sys.argv[1])
 connector_id = sys.argv[2]
+candidate_raw = (root / "connectors" / (connector_id + ".json")).read_bytes()
+move = REVIEWED_HOST_MOVES.get(connector_id)
+if move and hashlib.sha256(candidate_raw).hexdigest() == move["sha256"]:
+    manifest = json.loads(candidate_raw)
+    assert manifest["id"] == connector_id and manifest["familyID"] == connector_id
+    assert manifest["status"] == "active" and manifest["version"] == move["version"]
+    assert manifest["minimumAppVersion"] == "2.1.36"
+    assert manifest["authorization"] == {"basis": "personal", "note": NOTE}
+    public_root = Path(__file__).resolve().parent.parent
+    published_raw = (public_root / "connectors" / connector_id / "releases" / move["published_sha256"]
+                     / "connector.json").read_bytes()
+    if hashlib.sha256(published_raw).hexdigest() != move["published_sha256"]:
+        raise SystemExit("Published " + connector_id + " release bytes changed")
+    published = json.loads(published_raw)
+    assert published["version"] == move["published_version"]
+
+    def comparable(value, rewrite):
+        copy = json.loads(json.dumps(value))
+        copy.pop("version")
+        copy.pop("releaseNotes")
+        text = json.dumps(copy, sort_keys=True)
+        return text.replace(move["old_host"], move["new_host"]) if rewrite else text
+
+    if move["old_host"] in comparable(manifest, False) or comparable(published, True) != comparable(manifest, False):
+        raise SystemExit(connector_id + " update is not the reviewed host move")
+    test = root / "VireoCore/Tests/VireoCoreTests" / (move["test_class"] + ".swift")
+    if test.exists():
+        raise SystemExit("Unexpected existing " + connector_id + " update test")
+    test.write_text('''import XCTest
+@testable import VireoCore
+
+final class %(cls)s: XCTestCase {
+    func testReviewedHostMoveValidates() throws {
+        let root = URL(fileURLWithPath: #file)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let data = try Data(contentsOf: root.appendingPathComponent("connectors/%(id)s.json"))
+        XCTAssertEqual(Checksum.sha256Hex(of: data), "%(sha)s")
+        let manifest = try ConnectorValidator.validate(manifestData: data)
+        XCTAssertEqual(manifest.id, "%(id)s")
+        XCTAssertEqual(manifest.familyID, "%(id)s")
+        XCTAssertEqual(manifest.version.description, "%(version)s")
+        XCTAssertEqual(manifest.minimumAppVersion.description, "2.1.36")
+        XCTAssertEqual(manifest.status, .active)
+        XCTAssertTrue(manifest.allowedHosts.contains { $0.matches(host: "%(new)s") })
+        XCTAssertFalse(manifest.allowedHosts.contains { $0.matches(host: "%(old)s") })
+        XCTAssertEqual(manifest.operations.streams?.mirrors.map(\\.variants), [[.sub], [.sub], [.dub]])
+    }
+}
+''' % {"cls": move["test_class"], "id": connector_id, "sha": move["sha256"], "version": move["version"],
+           "new": move["new_host"], "old": move["old_host"]})
+    print("Verified exact reviewed " + connector_id + " " + move["version"] + "; identical to published "
+          + move["published_version"] + " except version, releaseNotes and the " + move["old_host"]
+          + " -> " + move["new_host"] + " host move")
+    raise SystemExit(0)
 if connector_id not in REVIEWED:
     raise SystemExit("No reviewed 26 Nov 2026 republish for " + connector_id)
 entry = REVIEWED[connector_id]
