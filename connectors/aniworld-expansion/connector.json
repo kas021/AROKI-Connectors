@@ -3,14 +3,11 @@
   "id": "aniworld-expansion",
   "familyID": "aniworld-expansion",
   "name": "AniWorld",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "minimumAppVersion": "2.0.36",
   "requiredEngineFeatures": [
-    "form-post-v1",
     "mapped-episode-panels-v1",
-    "html-text-v1",
     "literal-object-projection-v1",
-    "empty-json-collection-v1",
     "bounded-mirrors-v1"
   ],
   "contentType": "video",
@@ -42,24 +39,22 @@
   "operations": {
     "search": {
       "request": {
-        "method": "POST",
-        "urlTemplate": "https://aniworld.to/ajax/search",
-        "formFields": {
-          "keyword": "{query}"
-        },
+        "method": "GET",
+        "urlTemplate": "https://aniworld.to/api/search/suggest?term={query}",
         "headers": {
-          "Referer": "https://aniworld.to/search",
+          "Accept": "application/json",
+          "Referer": "https://aniworld.to/",
           "X-Requested-With": "XMLHttpRequest"
         }
       },
       "response": {
-        "format": "json-empty-array"
+        "format": "json"
       },
       "items": {
-        "collection": "[*]",
+        "collection": "shows[*]",
         "fields": {
           "sourceID": {
-            "path": "link",
+            "path": "url",
             "transforms": [
               {
                 "op": "lastPathComponent"
@@ -67,12 +62,21 @@
             ]
           },
           "title": {
-            "path": "title",
+            "path": "name"
+          },
+          "posterURL": {
+            "path": "poster",
             "transforms": [
               {
-                "op": "htmlText"
+                "op": "template",
+                "value": "https://aniworld.to/media/images/channel/desktop/{value}?format=jpg"
               }
             ]
+          }
+        },
+        "metadata": {
+          "year": {
+            "path": "year"
           }
         }
       }
@@ -80,23 +84,22 @@
     "details": {
       "request": {
         "method": "GET",
-        "urlTemplate": "https://aniworld.to/anime/stream/{titleID}"
+        "urlTemplate": "https://aniworld.to/anime/{titleID}"
       },
       "response": {
         "format": "html"
       },
       "extract": {
         "title": {
-          "selector": "h1",
+          "selector": "h1.series-hero__title",
           "part": "text"
         },
         "synopsis": {
-          "selector": "[data-full-description]",
-          "part": "attr",
-          "attr": "data-full-description"
+          "selector": "[data-desc-body]",
+          "part": "text"
         },
         "posterURL": {
-          "selector": ".seriesCoverBox img",
+          "selector": ".series-hero__poster img[data-src]",
           "part": "attr",
           "attr": "data-src",
           "transforms": [
@@ -110,13 +113,13 @@
     "episodes": {
       "request": {
         "method": "GET",
-        "urlTemplate": "https://aniworld.to/anime/stream/{titleID}"
+        "urlTemplate": "https://aniworld.to/anime/{titleID}"
       },
       "response": {
         "format": "html"
       },
       "extract": {
-        "collection": "#stream a[href*='/staffel-']:not([href*='/episode-'])",
+        "collection": "#season-nav a[data-season-pill][href*='/staffel-']:not([href*='/episode-'])",
         "fields": {
           "episodeID": {
             "selector": "a",
@@ -162,13 +165,17 @@
         },
         "maxPanels": 50,
         "items": {
-          "collection": "tr[data-episode-id]",
+          "collection": "tr.episode-row[onclick*='/episode-']",
           "fields": {
             "episodeNumber": {
-              "selector": "a[href*='/episode-']",
+              "selector": "tr",
               "part": "attr",
-              "attr": "href",
+              "attr": "onclick",
               "transforms": [
+                {
+                  "op": "removeSuffix",
+                  "value": "'"
+                },
                 {
                   "op": "lastPathComponent"
                 },
@@ -178,17 +185,25 @@
               ]
             },
             "episodeURL": {
-              "selector": "a[href*='/episode-']",
+              "selector": "tr",
               "part": "attr",
-              "attr": "href",
+              "attr": "onclick",
               "transforms": [
+                {
+                  "op": "removePrefix",
+                  "value": "window.location='"
+                },
+                {
+                  "op": "removeSuffix",
+                  "value": "'"
+                },
                 {
                   "op": "absolutize"
                 }
               ]
             },
             "title": {
-              "selector": "strong",
+              "selector": "strong.episode-title-ger",
               "part": "text"
             }
           }
@@ -218,9 +233,9 @@
                 "context": {
                   "embed": {
                     "kind": "url",
-                    "selector": "li[data-lang-key='3'][data-link-target]:has(h4:contains(Vidmoly))",
+                    "selector": "button[data-language-id='3'][data-provider-name='Vidmoly'][data-play-url]",
                     "part": "attr",
-                    "attr": "data-link-target",
+                    "attr": "data-play-url",
                     "transforms": [
                       {
                         "op": "absolutize"
@@ -289,9 +304,9 @@
                 "context": {
                   "embed": {
                     "kind": "url",
-                    "selector": "li[data-lang-key='2'][data-link-target]:has(h4:contains(Vidmoly))",
+                    "selector": "button[data-language-id='2'][data-provider-name='Vidmoly'][data-play-url]",
                     "part": "attr",
-                    "attr": "data-link-target",
+                    "attr": "data-play-url",
                     "transforms": [
                       {
                         "op": "absolutize"
@@ -358,7 +373,7 @@
             "type": "none"
           },
           "items": {
-            "collection": "a[href^='/anime/stream/']:has(img[data-src]):has(h3):not([href*='/staffel-']):not([href*='/episode-'])",
+            "collection": "a.v2-poster[href^='/anime/']:not([href*='/staffel-']):has(.v2-poster__title[title])",
             "fields": {
               "sourceID": {
                 "selector": "a",
@@ -371,13 +386,14 @@
                 ]
               },
               "title": {
-                "selector": "h3",
-                "part": "text"
+                "selector": ".v2-poster__title",
+                "part": "attr",
+                "attr": "title"
               },
               "posterURL": {
-                "selector": "img[data-src]",
+                "selector": "img[src]",
                 "part": "attr",
-                "attr": "data-src",
+                "attr": "src",
                 "transforms": [
                   {
                     "op": "absolutize"
@@ -390,5 +406,5 @@
       ]
     }
   },
-  "releaseNotes": "Owner-approved public availability for Aroki 2.0.36+. Home/Browse discovery and native playback resolver are unchanged. Sub-only: German-subtitle mirror first, English-subtitle fallback; German Dub is not included. Visible captions, spoken language and offline remain unverified."
+  "releaseNotes": "AniWorld redesigned its website and moved its search, title and episode pages, so search had stopped working. This update follows the new pages. Your saved shows and episodes keep working because AniWorld kept the same show names in its links. Search now lists only shows, not forum threads. Playback still uses the Vidmoly player only: German subtitles first, English subtitles as a backup. German Dub is not included. Episodes that AniWorld offers only on other players will not play. Tested on 10 Dec 2026 with 20 well-known shows: 19 were found and 10 of those played. Very long shows such as One Piece may not load their episode list. We did not check visible captions, the spoken language, offline downloads or playback on a real device."
 }
