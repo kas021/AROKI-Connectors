@@ -234,6 +234,36 @@ jobs:
             echo "AROKI_PUBLISHER_SCRIPT_PATH=$ORIGINAL_PUBLISHER"
           } >> "$GITHUB_ENV"
 
+      # The feed already serves 2.2.0-floor modules (AniKoto 0.4.0), which the 2.1.36 tool cannot parse.
+      # The candidate was validated and tested above on the 2.1.36 engine; signing, whole-feed
+      # verification and the artwork check below run on the 2.2.0 engine (same publisher script).
+      - name: Check out the 2.2.0 validator for whole-feed signing and verification
+        if: steps.candidate.outputs.changed == 'true' && inputs.compatibility_floor == 'unchanged'
+        uses: actions/checkout@v5
+        with:
+          repository: kas021/Vireo
+          ref: 3f862468127c517603bdcfcaba6f1445f4e9e3ef
+          path: Vireo-220
+          ssh-key: ${{ secrets.VIREO_READONLY_DEPLOY_KEY }}
+          persist-credentials: false
+
+      - name: Move the tested candidate onto the 2.2.0 validator
+        if: steps.candidate.outputs.changed == 'true' && inputs.compatibility_floor == 'unchanged'
+        env:
+          CONNECTOR_ID: ${{ inputs.connector_id }}
+          EXPECTED_MANIFEST_SHA256: ${{ inputs.expected_manifest_sha256 }}
+        run: |
+          set -euo pipefail
+          test "$(shasum -a 256 "Vireo/connectors/$CONNECTOR_ID.json" | awk '{print $1}')" = "$EXPECTED_MANIFEST_SHA256"
+          cmp Vireo/scripts/publish-connector.sh Vireo-220/scripts/publish-connector.sh
+          mv Vireo Vireo-2136
+          mv Vireo-220 Vireo
+          mkdir -p Vireo/connectors
+          cp "Vireo-2136/connectors/$CONNECTOR_ID.json" "Vireo/connectors/$CONNECTOR_ID.json"
+          test "$(shasum -a 256 "Vireo/connectors/$CONNECTOR_ID.json" | awk '{print $1}')" = "$EXPECTED_MANIFEST_SHA256"
+          swift build --package-path Vireo/VireoCore --product vireo-tool
+          "$(swift build --package-path Vireo/VireoCore --show-bin-path)/vireo-tool" validate-manifest "Vireo/connectors/$CONNECTOR_ID.json"
+
       - name: Sign and verify the complete public repository
         if: steps.candidate.outputs.changed == 'true'
         env:
@@ -248,7 +278,7 @@ jobs:
         if: steps.candidate.outputs.changed == 'true'
         env:
           AROKI_CONNECTOR_PRIVATE_KEY: ${{ secrets.AROKI_CONNECTOR_PRIVATE_KEY }}
-          AROKI_SIMULATED_APP_VERSION: ${{ inputs.compatibility_floor == '2.2.0' && '2.2.0' || '2.1.36' }}
+          AROKI_SIMULATED_APP_VERSION: ${{ inputs.compatibility_floor == '2.1.36' && '2.1.36' || '2.2.0' }}
         run: |
           set -euo pipefail
           swift run --package-path AROKI-Connectors/scripts/artwork PublishArtwork "$PWD/AROKI-Connectors"
