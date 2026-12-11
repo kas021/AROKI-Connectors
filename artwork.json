@@ -205,16 +205,16 @@
       "id" : "anime-sama-expansion",
       "language" : "fr",
       "manifest" : {
-        "path" : "connectors\/anime-sama-expansion\/releases\/3f4fd2b5b53454716f14438e60f47773189917bf048b5b66ea176032d6bd164b\/connector.json",
-        "sha256" : "3f4fd2b5b53454716f14438e60f47773189917bf048b5b66ea176032d6bd164b",
-        "signature" : "zffOz5qtJ3l2WI1xu8F5+wf8iw1WHIk7TAugBQ9iWWjuma+tTsoWuBtEfQkLJoLNvRhz1aXeh6xvK2Lkc1qNCw=="
+        "path" : "connectors\/anime-sama-expansion\/releases\/7e3e1259a7548576e30ffbe8525c0517894b4c33ca705d4dbfe408bf57b0f306\/connector.json",
+        "sha256" : "7e3e1259a7548576e30ffbe8525c0517894b4c33ca705d4dbfe408bf57b0f306",
+        "signature" : "1w5skoU80QRBB3yRSEl2KY5vcAzGak+d9ixh+jVnB\/iDay+H\/YuNWBoeqk6pqer8ASCfU9dOlkENgXCUHg14Ag=="
       },
       "minimumAppVersion" : "2.1.36",
       "name" : "Anime-Sama",
-      "releaseNotes" : "0.3.3-r2 preserves the 2.1.36+ legacy panel-comment opt-in and all identity\/stream mappings; repairs Catalogue discovery to use the current source-owned as-carte cards and title\/link fields already used by Search.",
+      "releaseNotes" : "0.3.4 repairs playback after Anime-Sama changed how it lists episodes (12 November 2026). What it plays now: Season 1 only, in VOSTFR only (Japanese audio with French subtitles, shown as Sub), through the site's Vidmoly player. Not available in this version: Season 2 and later, films, OAV, specials, \"Kai\" and other edits, and VF (French dub). VF is never played in place of VOSTFR, and a Dub request returns nothing. Searching for a later season (for example \"Saison 2\") still opens the series' Season 1 list, so pick episodes knowing they are Season 1. Shows whose Season 1 page uses special or custom episode numbering show no episodes rather than wrongly numbered ones. Your saved shows still open, but episodes saved in progress with 0.3.3 will not resume: reopen them from the episode list. The site's address is unchanged (anime-sama.to; its other official addresses redirect there). Measured 10 December 2026 on a 20-show French sample: search, episode lists, stream links and the start of the video stream. Not verified: full playback on a device, spoken language, subtitles, and the site's other video players.",
       "releaseTrack" : "beta",
       "status" : "active",
-      "version" : "0.3.3"
+      "version" : "0.3.4"
     },
     {
       "contentRating" : "unknown",
@@ -328,10 +328,10 @@
     }
   ],
   "enabled" : true,
-  "generatedAt" : 1796948489,
+  "generatedAt" : 1796948788,
   "name" : "AROKI Connectors",
   "publicKey" : "BYKainAr2pxVfWxSSQJHG79Xl\/mnkTuIl1ujEmR+1V4=",
   "repositoryID" : "aroki-connectors",
   "schemaVersion" : 1,
-  "signature" : "idLVdR518oNXcQwVLZ85BuqmY9jR\/jED5FeEJQK9223DAQFQx4089K4WAmPfOP0swaFke5CYmwQNe4xBNC2IBA=="
+  "signature" : "3VTopqxLiJmWbNGYn2mS2jYHPHLqczdj8\/OoRbZDDem1PGwS3uS0JOT00CqnjD4E6XFJYHg6eLTlfyLPiARNAw=="
 }

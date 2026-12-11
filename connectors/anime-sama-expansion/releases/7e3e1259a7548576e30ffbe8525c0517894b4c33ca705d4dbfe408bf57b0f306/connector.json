@@ -1,0 +1,284 @@
+{
+  "schemaVersion": 1,
+  "id": "anime-sama-expansion",
+  "familyID": "anime-sama-expansion",
+  "name": "Anime-Sama",
+  "version": "0.3.4",
+  "minimumAppVersion": "2.1.36",
+  "requiredEngineFeatures": [
+    "literal-selection-v1",
+    "literal-object-projection-v1"
+  ],
+  "contentType": "video",
+  "language": "fr",
+  "contentRating": "unknown",
+  "releaseTrack": "beta",
+  "status": "active",
+  "authorization": {
+    "basis": "personal",
+    "note": "Experimental declarative connector. Use only content you are entitled to access; no third-party content or distribution rights are supplied."
+  },
+  "allowedHosts": [
+    "anime-sama.to",
+    "cdn.jsdelivr.net",
+    "ansembed.net",
+    "vidmoly.net",
+    "vidmoly.to",
+    "vidmoly.biz"
+  ],
+  "capabilities": [
+    "discovery",
+    "search",
+    "details",
+    "episodes",
+    "streams"
+  ],
+  "limits": {
+    "timeoutMilliseconds": 8000,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 4194304
+  },
+  "operations": {
+    "discovery": {
+      "sections": [
+        {
+          "id": "catalogue",
+          "title": "Catalogue",
+          "semantic": "all",
+          "request": {
+            "method": "GET",
+            "urlTemplate": "https://anime-sama.to/catalogue/?page={page}"
+          },
+          "response": {
+            "format": "html"
+          },
+          "pagination": {
+            "type": "pageParam",
+            "start": 1,
+            "maxPages": 25
+          },
+          "items": {
+            "collection": "div.as-carte-oeuvre:has(.as-carte-badges span.as-badge-anime),div.as-carte-oeuvre:has(.as-carte-badges span.as-badge-film)",
+            "fields": {
+              "sourceID": {
+                "selector": "a.as-carte-lien",
+                "part": "attr",
+                "attr": "href",
+                "transforms": [
+                  {
+                    "op": "removePrefix",
+                    "value": "https://anime-sama.to/catalogue/"
+                  },
+                  {
+                    "op": "removeSuffix",
+                    "value": "/"
+                  }
+                ]
+              },
+              "title": {
+                "selector": "h3.as-carte-titre",
+                "part": "text",
+                "transforms": [
+                  {
+                    "op": "trim"
+                  }
+                ]
+              },
+              "posterURL": {
+                "selector": "img",
+                "part": "attr",
+                "attr": "src"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "search": {
+      "request": {
+        "method": "GET",
+        "urlTemplate": "https://anime-sama.to/catalogue/?search={query}&page={page}"
+      },
+      "response": {
+        "format": "html"
+      },
+      "pagination": {
+        "type": "pageParam",
+        "start": 1,
+        "maxPages": 25
+      },
+      "items": {
+        "collection": "div.as-carte-oeuvre:has(.as-carte-badges span.as-badge-anime),div.as-carte-oeuvre:has(.as-carte-badges span.as-badge-film)",
+        "fields": {
+          "sourceID": {
+            "selector": "a.as-carte-lien",
+            "part": "attr",
+            "attr": "href",
+            "transforms": [
+              {
+                "op": "removePrefix",
+                "value": "https://anime-sama.to/catalogue/"
+              },
+              {
+                "op": "removeSuffix",
+                "value": "/"
+              }
+            ]
+          },
+          "title": {
+            "selector": "h3.as-carte-titre",
+            "part": "text",
+            "transforms": [
+              {
+                "op": "trim"
+              }
+            ]
+          },
+          "posterURL": {
+            "selector": "img",
+            "part": "attr",
+            "attr": "src"
+          }
+        }
+      }
+    },
+    "details": {
+      "request": {
+        "method": "GET",
+        "urlTemplate": "https://anime-sama.to/catalogue/{titleID}/"
+      },
+      "response": {
+        "format": "html"
+      },
+      "extract": {
+        "title": {
+          "selector": "h1",
+          "part": "text"
+        },
+        "posterURL": {
+          "selector": "#imgOeuvre",
+          "part": "attr",
+          "attr": "src"
+        }
+      }
+    },
+    "episodes": {
+      "request": {
+        "method": "GET",
+        "urlTemplate": "https://anime-sama.to/catalogue/{titleID}/saison1/vostfr/",
+        "headers": {
+          "Referer": "https://anime-sama.to/"
+        }
+      },
+      "response": {
+        "format": "literal-selection",
+        "scriptSelector": "html:has(script:containsData(resetListe();\n\t\t\tfinirListe(1);)) script[data-source=bdd]",
+        "selection": {
+          "kind": "assignment",
+          "name": "eps1"
+        }
+      },
+      "extract": {
+        "collection": "value[*]",
+        "fields": {
+          "episodeID": {
+            "path": "@",
+            "transforms": [
+              {
+                "op": "removePrefix",
+                "value": "lien:"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "streams": {
+      "variants": [
+        "sub"
+      ],
+      "finalMediaPolicy": "public-https",
+      "steps": [
+        {
+          "request": {
+            "method": "GET",
+            "urlTemplate": "https://anime-sama.to/catalogue/{titleID}/saison1/vostfr/",
+            "headers": {
+              "Referer": "https://anime-sama.to/"
+            }
+          },
+          "response": {
+            "format": "html"
+          },
+          "extract": {
+            "context": {
+              "jeton": {
+                "selector": "script[data-source=bdd]",
+                "part": "scriptAssignment",
+                "var": "epsJeton"
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "urlTemplate": "https://anime-sama.to/api/lien.php?j={jeton}&l={episodeID}",
+            "headers": {
+              "Referer": "https://anime-sama.to/",
+              "Accept": "application/json"
+            }
+          },
+          "response": {
+            "format": "json"
+          },
+          "extract": {
+            "context": {
+              "embed": {
+                "kind": "url",
+                "path": "u"
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "follow": "embed",
+            "headers": {
+              "Referer": "https://anime-sama.to/"
+            }
+          },
+          "response": {
+            "format": "literal-selection",
+            "scriptSelector": "script:containsData(player.setup)",
+            "selection": {
+              "kind": "call-object-fields",
+              "name": "player.setup",
+              "properties": [
+                "sources"
+              ]
+            }
+          },
+          "extract": {
+            "collection": "value.sources[*]",
+            "fields": {
+              "url": {
+                "path": "file",
+                "transforms": [
+                  {
+                    "op": "absolutize"
+                  }
+                ]
+              },
+              "mediaTypeHint": {
+                "literal": "hls"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "releaseNotes": "0.3.4 repairs playback after Anime-Sama changed how it lists episodes (12 November 2026). What it plays now: Season 1 only, in VOSTFR only (Japanese audio with French subtitles, shown as Sub), through the site's Vidmoly player. Not available in this version: Season 2 and later, films, OAV, specials, \"Kai\" and other edits, and VF (French dub). VF is never played in place of VOSTFR, and a Dub request returns nothing. Searching for a later season (for example \"Saison 2\") still opens the series' Season 1 list, so pick episodes knowing they are Season 1. Shows whose Season 1 page uses special or custom episode numbering show no episodes rather than wrongly numbered ones. Your saved shows still open, but episodes saved in progress with 0.3.3 will not resume: reopen them from the episode list. The site's address is unchanged (anime-sama.to; its other official addresses redirect there). Measured 10 December 2026 on a 20-show French sample: search, episode lists, stream links and the start of the video stream. Not verified: full playback on a device, spoken language, subtitles, and the site's other video players."
+}
