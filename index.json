@@ -151,16 +151,16 @@
       "id" : "aniworld-expansion",
       "language" : "mul",
       "manifest" : {
-        "path" : "connectors\/aniworld-expansion\/releases\/29452d11051e21263d4cf344b8020099aecb000976120ce730f31326fe5c0e66\/connector.json",
-        "sha256" : "29452d11051e21263d4cf344b8020099aecb000976120ce730f31326fe5c0e66",
-        "signature" : "iHBrd7RIiZONnmoQmHLMN9YZztBMXWAyBy0Tvy6m9omcq94m6dO\/9ybMPm4f1CvLEEWAvrHAVDCPNPO3xUxMCw=="
+        "path" : "connectors\/aniworld-expansion\/releases\/28d3270796999525e95a4065fcd16d81de27a062e659222bbfb0be8cb161a572\/connector.json",
+        "sha256" : "28d3270796999525e95a4065fcd16d81de27a062e659222bbfb0be8cb161a572",
+        "signature" : "\/TkOiriWotC+xbj858Y\/uYsyY6yFoTYRa7E52jj79Mi3CUxHvstW6GWVrgkNaM2xM4u9wpA1xfIHQZYOW+GaCA=="
       },
       "minimumAppVersion" : "2.0.36",
       "name" : "AniWorld",
-      "releaseNotes" : "Owner-approved public availability for Aroki 2.0.36+. Home\/Browse discovery and native playback resolver are unchanged. Sub-only: German-subtitle mirror first, English-subtitle fallback; German Dub is not included. Visible captions, spoken language and offline remain unverified.",
+      "releaseNotes" : "AniWorld redesigned its website and moved its search, title and episode pages, so search had stopped working. This update follows the new pages. Your saved shows and episodes keep working because AniWorld kept the same show names in its links. Search now lists only shows, not forum threads. Playback still uses the Vidmoly player only: German subtitles first, English subtitles as a backup. German Dub is not included. Episodes that AniWorld offers only on other players will not play. Tested on 10 Dec 2026 with 20 well-known shows: 19 were found and 10 of those played. Very long shows such as One Piece may not load their episode list. We did not check visible captions, the spoken language, offline downloads or playback on a real device.",
       "releaseTrack" : "beta",
       "status" : "active",
-      "version" : "0.3.2"
+      "version" : "0.3.3"
     },
     {
       "contentRating" : "unknown",
@@ -272,10 +272,10 @@
     }
   ],
   "enabled" : true,
-  "generatedAt" : 1796947741,
+  "generatedAt" : 1796948489,
   "name" : "AROKI Connectors",
   "publicKey" : "BYKainAr2pxVfWxSSQJHG79Xl\/mnkTuIl1ujEmR+1V4=",
   "repositoryID" : "aroki-connectors",
   "schemaVersion" : 1,
-  "signature" : "qU4zhSWzJAqnmOXaqjOCoiIfZXOsvMx1fSi7jAjP2DpOalZ\/sDwT2rmfJEyUeGIYuIQPBBCy38HBeQmnR\/RIAg=="
+  "signature" : "kuXiikOhkGcZZQ3Yw2OLBM3nsMm1IoyiQc14vA80zd7VCzW2HFDkcT96aF0VtuY5ynnV2el5cYxtGNHQExOMDg=="
 }
