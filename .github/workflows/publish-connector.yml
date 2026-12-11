@@ -281,7 +281,17 @@ jobs:
           AROKI_SIMULATED_APP_VERSION: ${{ inputs.compatibility_floor == '2.1.36' && '2.1.36' || '2.2.0' }}
         run: |
           set -euo pipefail
-          swift run --package-path AROKI-Connectors/scripts/artwork PublishArtwork "$PWD/AROKI-Connectors"
+          # Build, then run a fresh-inode copy: the freshly linked binary was SIGKILLed at launch
+          # (Killed: 9 within milliseconds, before any output) on some runners.
+          swift build --package-path AROKI-Connectors/scripts/artwork --product PublishArtwork
+          BIN_DIR=$(swift build --package-path AROKI-Connectors/scripts/artwork --show-bin-path)
+          ARTWORK_TOOL="$RUNNER_TEMP/PublishArtwork"
+          cp "$BIN_DIR/PublishArtwork" "$ARTWORK_TOOL"
+          if ! codesign --verify --verbose "$ARTWORK_TOOL"; then
+            codesign --force --sign - "$ARTWORK_TOOL"
+            codesign --verify --verbose "$ARTWORK_TOOL"
+          fi
+          "$ARTWORK_TOOL" "$PWD/AROKI-Connectors"
 
       - name: Commit and push the verified publication
         if: steps.candidate.outputs.changed == 'true'
