@@ -223,16 +223,16 @@
       "id" : "animeworld-it",
       "language" : "it",
       "manifest" : {
-        "path" : "connectors\/animeworld-it\/releases\/25c06687530e8181c62ae3e3cc8ddc523ae3b59f0180a10ea5698e02491e2871\/connector.json",
-        "sha256" : "25c06687530e8181c62ae3e3cc8ddc523ae3b59f0180a10ea5698e02491e2871",
-        "signature" : "yoZbQygy9KHPQHMfrXJCFpmF5A7kQfybFAjI3IzinaE7i9VKDfCSbCkNxaubUb43q7UtheY0BKmdT3kiW5+0DQ=="
+        "path" : "connectors\/animeworld-it\/releases\/6243175e3fb6bbf035278c6580e2880b6a55726f8826800677c3c84a2ca332e4\/connector.json",
+        "sha256" : "6243175e3fb6bbf035278c6580e2880b6a55726f8826800677c3c84a2ca332e4",
+        "signature" : "Llq7l0OQa\/rzFf7FLSoJ6sMmzksVVVqNAcZOYwmN1bLWRf9bU2pD9Q3bDpruuOt5HpUIHV2TiXsSwjbg8Yr9AQ=="
       },
       "minimumAppVersion" : "2.1.36",
       "name" : "AnimeWorld (SUB ITA)",
-      "releaseNotes" : "0.1.1: no resolver change. Corrects the authorization note: this module was first published on 22 Nov 2026 without the owner's authorization; the owner reviewed it and asked to keep it on 26 Nov 2026 after testing. AnimeWorld entries the site lists as SUB ITA (Japanese audio with Italian subtitles) only. ITA dub entries are a separate site entry and are excluded from search; an ITA page lists no episodes, and Dub requests return no stream. Measured 26 Nov 2026 with the 2.1.36 engine tool: 25 entries sampled from the site's A-Z listing, middle episode; 23 reached a valid video file with the sampled title. The 2 failures were Italian-dub-only entries, which this module excludes by design. The site uses Italian, English or romaji titles, so some names are not found. Device playback, subtitle presence and spoken language were not verified.",
+      "releaseNotes" : "0.2.0: adds a Home and Browse catalogue: eight paged lists from the site's own \/filter page, all Sub only (dub=0, and the same dub\/-ita item exclusion as search): Più visti, Ultime aggiunte, In corso, Meglio valutati and four genres (Azione, Commedia, Fantasy, Romantico). Search, details, episodes and streams are unchanged. Known limit: each list page shows the first 30 of the site's 40 titles. The lists were checked on 22 Dec 2026 with the engine tool, not on a device. Previous notes: 0.1.1: no resolver change. Corrects the authorization note: this module was first published on 22 Nov 2026 without the owner's authorization; the owner reviewed it and asked to keep it on 26 Nov 2026 after testing. AnimeWorld entries the site lists as SUB ITA (Japanese audio with Italian subtitles) only. ITA dub entries are a separate site entry and are excluded from search; an ITA page lists no episodes, and Dub requests return no stream. Measured 26 Nov 2026 with the 2.1.36 engine tool: 25 entries sampled from the site's A-Z listing, middle episode; 23 reached a valid video file with the sampled title. The 2 failures were Italian-dub-only entries, which this module excludes by design. The site uses Italian, English or romaji titles, so some names are not found. Device playback, subtitle presence and spoken language were not verified.",
       "releaseTrack" : "beta",
       "status" : "active",
-      "version" : "0.1.1"
+      "version" : "0.2.0"
     },
     {
       "contentRating" : "unknown",
@@ -272,10 +272,10 @@
     }
   ],
   "enabled" : true,
-  "generatedAt" : 1796948788,
+  "generatedAt" : 1797967301,
   "name" : "AROKI Connectors",
   "publicKey" : "BYKainAr2pxVfWxSSQJHG79Xl\/mnkTuIl1ujEmR+1V4=",
   "repositoryID" : "aroki-connectors",
   "schemaVersion" : 1,
-  "signature" : "+KMb0FdZ5HsG3sX9gNVP2fT95cgNnEbZgO7ek7h8\/cHDwpNbeJk9iBGccfM1olkm9NGnqH3T7wPdrCCduDYFDA=="
+  "signature" : "ObuLtCpqxLe\/N2NEvCfDzI4SazsLbs72PrMgH15yR\/LDJ2cOMNxwtYCEeXUAiNHXaT5O8xHC7v58eKYoV\/DeDg=="
 }
