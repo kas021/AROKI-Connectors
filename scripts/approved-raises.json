@@ -71,6 +71,20 @@
       "legacyIndexSHA256": "27f6300a9ac7e31efd50ca92170368eaf744f1cf223e049efba9b63b55eb95c8",
       "minimumAppVersion": "2.1.36",
       "publisherScriptSHA256": "4beeee75737bb3f22e190e2fa2a5205cd86b3569d0b640555302c84303dbf056"
+    },
+    {
+      "connectorID": "onepace",
+      "familyID": "onepace",
+      "candidateCommit": "7efab5f3350894f5ac189b19986a5b5104be98b5",
+      "candidateSHA256": "2bd4c494f91d9ebba4fe28e6a73334c134c761a1fb866e1e97530c82db07b8e9",
+      "baselineVersion": "2.2.1",
+      "baselineMinimumAppVersion": "0.1.0",
+      "baselineIndexSHA256": "06844aa8f1ebfa5198f4d0fcff9230c06572fbdd21d8b3f3d9419a47bb4c75d8",
+      "baseMainCommit": "5da5cda72ca94b66501d9732a49ec41025f07691",
+      "legacyBranchCommit": "812a6cfd4d7a7f21bd08420803a6c19a2d5549c2",
+      "legacyIndexSHA256": "27f6300a9ac7e31efd50ca92170368eaf744f1cf223e049efba9b63b55eb95c8",
+      "minimumAppVersion": "2.2.0",
+      "publisherScriptSHA256": "4beeee75737bb3f22e190e2fa2a5205cd86b3569d0b640555302c84303dbf056"
     }
   ]
 }
