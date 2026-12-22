@@ -95,16 +95,16 @@
       "id" : "onepace",
       "language" : "en",
       "manifest" : {
-        "path" : "connectors\/onepace\/connector.json",
-        "sha256" : "97c91e3f297dfdf3c39bed23209da241149eabfe98f12d52b23ea69a01fa4238",
-        "signature" : "nMucuSENeFN+nfS4\/UtsxMZ7V8NyxrJKkKviItwLIRYmLCqfNsquzs0hIfbtol8ZNrYSw+\/tgELbeCLCBJEYDw=="
+        "path" : "connectors\/onepace\/releases\/2bd4c494f91d9ebba4fe28e6a73334c134c761a1fb866e1e97530c82db07b8e9\/connector.json",
+        "sha256" : "2bd4c494f91d9ebba4fe28e6a73334c134c761a1fb866e1e97530c82db07b8e9",
+        "signature" : "2iyadA8\/q5UkpPy5erkHPlRjxT2L0tCOpNjuxpjYfg6A9u62ygY4XHuM\/gPzS98m48s\/91BLO\/dxG9a\/0vQWBA=="
       },
-      "minimumAppVersion" : "0.1.0",
+      "minimumAppVersion" : "2.2.0",
       "name" : "One Pace",
-      "releaseNotes" : "M25: Consolidates One Pace into a single stable title on discovery and search. Increases concurrency to 4 workers and raises timeout to 30s so all 485+ episodes across all arcs load smoothly.",
+      "releaseNotes" : "2.2.2: One Pace changed its watch page, so 2.2.1 found no episodes. Episodes are now read from the episode cards on onepace.net\/en\/watch (476 episodes on 22 Dec 2026, 227 of them with English Dub). Each play opens that episode's English Sub or English Dub 720p link (onepace.net\/go\/<episode>), which redirects to the Pixeldrain file page; the video is the direct Pixeldrain MP4 file. Torrent links are not used. Dub is offered only on episodes the site lists with an English Dub. Requires Aroki 2.2.0 or newer. Watch progress saved with 2.2.1 does not carry over, because the episode addresses changed. Known limit: onepace.net shows a Cloudflare check on its \/go links when they are opened too often; while that check is shown, playback fails until it clears. Checked on 22 Dec 2026 with the 2.1.36 and 2.2.0 engine tools, not on a device.",
       "releaseTrack" : "stable",
       "status" : "active",
-      "version" : "2.2.1"
+      "version" : "2.2.2"
     },
     {
       "contentRating" : "unknown",
@@ -328,10 +328,10 @@
     }
   ],
   "enabled" : true,
-  "generatedAt" : 1797968120,
+  "generatedAt" : 1797971161,
   "name" : "AROKI Connectors",
   "publicKey" : "BYKainAr2pxVfWxSSQJHG79Xl\/mnkTuIl1ujEmR+1V4=",
   "repositoryID" : "aroki-connectors",
   "schemaVersion" : 1,
-  "signature" : "KipwUPozKPBV4xEeL8r9nElJWc\/r+n7B\/d88qb\/Mie3S5bCNAf+DtCC\/2BKMb0+FP0JbmItOMCO6LwRGnzDVCw=="
+  "signature" : "iT1+qAUfGKCj\/7uEOH8aAXjmOCeQ5+7UqAqDWPjnUQbt7ZMa80+K0HdK7rrao8XJcjeW7KF0O2dlgDQr0UYsCA=="
 }

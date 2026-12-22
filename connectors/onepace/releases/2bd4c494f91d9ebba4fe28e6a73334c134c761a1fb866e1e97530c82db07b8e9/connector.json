@@ -1,0 +1,258 @@
+{
+  "schemaVersion": 1,
+  "id": "onepace",
+  "familyID": "onepace",
+  "name": "One Pace",
+  "version": "2.2.2",
+  "minimumAppVersion": "2.2.0",
+  "contentType": "video",
+  "language": "en",
+  "contentRating": "unknown",
+  "releaseTrack": "stable",
+  "status": "active",
+  "attribution": {
+    "author": "Vireo Migration",
+    "website": "https://onepace.net"
+  },
+  "authorization": {
+    "basis": "owner-authorised",
+    "note": "Authorised by operator",
+    "evidenceURL": "https://onepace.net"
+  },
+  "allowedHosts": [
+    "onepace.net",
+    "www.onepace.net",
+    "pixeldrain.net",
+    "pixeldrain.com"
+  ],
+  "capabilities": [
+    "discovery",
+    "search",
+    "details",
+    "episodes",
+    "streams"
+  ],
+  "limits": {
+    "timeoutMilliseconds": 30000,
+    "maxConcurrentRequests": 4,
+    "maxResponseBytes": 8388608
+  },
+  "operations": {
+    "discovery": {
+      "sections": [
+        {
+          "id": "one-pace",
+          "title": "One Piece (One Pace)",
+          "semantic": "all",
+          "request": {
+            "method": "GET",
+            "urlTemplate": "https://onepace.net/en/watch"
+          },
+          "response": {
+            "format": "html"
+          },
+          "items": {
+            "collection": {
+              "selector": "main"
+            },
+            "fields": {
+              "sourceID": {
+                "literal": "one-pace"
+              },
+              "title": {
+                "literal": "One Piece (One Pace)"
+              },
+              "posterURL": {
+                "selector": "img",
+                "part": "attr",
+                "attr": "src",
+                "transforms": [
+                  {
+                    "op": "absolutize"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "search": {
+      "request": {
+        "method": "GET",
+        "urlTemplate": "https://onepace.net/en/watch?q={query}"
+      },
+      "response": {
+        "format": "html"
+      },
+      "items": {
+        "collection": {
+          "selector": "main",
+          "where": [
+            {
+              "field": "title",
+              "containsPlaceholder": "query"
+            }
+          ]
+        },
+        "fields": {
+          "sourceID": {
+            "literal": "one-pace"
+          },
+          "title": {
+            "literal": "One Piece (One Pace)"
+          },
+          "posterURL": {
+            "selector": "img",
+            "part": "attr",
+            "attr": "src",
+            "transforms": [
+              {
+                "op": "absolutize"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "details": {
+      "request": {
+        "method": "GET",
+        "urlTemplate": "https://onepace.net/en/watch?titleID={titleID}"
+      },
+      "response": {
+        "format": "html"
+      },
+      "extract": {
+        "title": {
+          "selector": "title",
+          "part": "text",
+          "transforms": [
+            {
+              "op": "removeSuffix",
+              "value": " — The Definitive One Piece Viewing Experience"
+            },
+            {
+              "op": "trim"
+            }
+          ]
+        },
+        "synopsis": {
+          "selector": "meta[name=description]",
+          "part": "attr",
+          "attr": "content"
+        },
+        "posterURL": {
+          "selector": "meta[property=og:image][content*=.png]",
+          "part": "attr",
+          "attr": "content",
+          "transforms": [
+            {
+              "op": "absolutize"
+            }
+          ]
+        }
+      }
+    },
+    "episodes": {
+      "request": {
+        "method": "GET",
+        "urlTemplate": "https://onepace.net/en/watch?titleID={titleID}"
+      },
+      "response": {
+        "format": "html"
+      },
+      "extract": {
+        "collection": "li[id][aria-labelledby][class*=\"scroll-mt-\"]:has(a[href$=\"?lang=en&type=sub&res=720\"])",
+        "fields": {
+          "episodeID": {
+            "selector": "li",
+            "part": "attr",
+            "attr": "id"
+          },
+          "title": {
+            "selector": "h3",
+            "part": "text",
+            "transforms": [
+              {
+                "op": "trim"
+              }
+            ]
+          },
+          "thumbnailURL": {
+            "selector": "img",
+            "part": "attr",
+            "attr": "src",
+            "transforms": [
+              {
+                "op": "absolutize"
+              }
+            ]
+          },
+          "availableVariants": {
+            "collection": "ul[aria-label=\"Watch and download options\"] > li > span > span.font-semibold",
+            "transforms": [
+              {
+                "op": "trim"
+              },
+              {
+                "op": "replaceFirst",
+                "find": "English Subtitles",
+                "with": "sub"
+              },
+              {
+                "op": "replaceFirst",
+                "find": "English Dub",
+                "with": "dub"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "streams": {
+      "variants": [
+        "sub",
+        "dub"
+      ],
+      "playbackHeaders": {
+        "Referer": "https://pixeldrain.com/"
+      },
+      "request": {
+        "method": "GET",
+        "urlTemplate": "https://onepace.net/go/{episodeID}?lang=en&type={variant}&res=720"
+      },
+      "response": {
+        "format": "literal-selection",
+        "scriptSelector": "script:containsData(window.viewer_data)",
+        "selection": {
+          "kind": "assignment",
+          "name": "window.viewer_data",
+          "lineTerminatedAssignment": true
+        }
+      },
+      "extract": {
+        "collection": "@",
+        "fields": {
+          "url": {
+            "path": "value.api_response.id",
+            "transforms": [
+              {
+                "op": "template",
+                "value": "https://pixeldrain.com/api/file/{value}"
+              }
+            ]
+          },
+          "mediaTypeHint": {
+            "literal": "mp4"
+          }
+        }
+      }
+    }
+  },
+  "releaseNotes": "2.2.2: One Pace changed its watch page, so 2.2.1 found no episodes. Episodes are now read from the episode cards on onepace.net/en/watch (476 episodes on 22 Dec 2026, 227 of them with English Dub). Each play opens that episode's English Sub or English Dub 720p link (onepace.net/go/<episode>), which redirects to the Pixeldrain file page; the video is the direct Pixeldrain MP4 file. Torrent links are not used. Dub is offered only on episodes the site lists with an English Dub. Requires Aroki 2.2.0 or newer. Watch progress saved with 2.2.1 does not carry over, because the episode addresses changed. Known limit: onepace.net shows a Cloudflare check on its /go links when they are opened too often; while that check is shown, playback fails until it clears. Checked on 22 Dec 2026 with the 2.1.36 and 2.2.0 engine tools, not on a device.",
+  "requiredEngineFeatures": [
+    "literal-selection-v1",
+    "line-literal-assignment-v1"
+  ]
+}
