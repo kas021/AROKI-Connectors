@@ -205,16 +205,16 @@
       "id" : "anime-sama-expansion",
       "language" : "fr",
       "manifest" : {
-        "path" : "connectors\/anime-sama-expansion\/releases\/7e3e1259a7548576e30ffbe8525c0517894b4c33ca705d4dbfe408bf57b0f306\/connector.json",
-        "sha256" : "7e3e1259a7548576e30ffbe8525c0517894b4c33ca705d4dbfe408bf57b0f306",
-        "signature" : "1w5skoU80QRBB3yRSEl2KY5vcAzGak+d9ixh+jVnB\/iDay+H\/YuNWBoeqk6pqer8ASCfU9dOlkENgXCUHg14Ag=="
+        "path" : "connectors\/anime-sama-expansion\/releases\/8b7abb4d33fffe2bb56d65a87eaf2a9b8cb1d5c684c1e42c54ccdcdc35b123fb\/connector.json",
+        "sha256" : "8b7abb4d33fffe2bb56d65a87eaf2a9b8cb1d5c684c1e42c54ccdcdc35b123fb",
+        "signature" : "QHaVvNZsTQJJhI72S4CdU0InpdmwrZ1gk3WO145YSmJ9U43FFmdHW5pDpBII2lG9I+8tNo26lfmS8owwBJtdDQ=="
       },
       "minimumAppVersion" : "2.1.36",
       "name" : "Anime-Sama",
-      "releaseNotes" : "0.3.4 repairs playback after Anime-Sama changed how it lists episodes (12 November 2026). What it plays now: Season 1 only, in VOSTFR only (Japanese audio with French subtitles, shown as Sub), through the site's Vidmoly player. Not available in this version: Season 2 and later, films, OAV, specials, \"Kai\" and other edits, and VF (French dub). VF is never played in place of VOSTFR, and a Dub request returns nothing. Searching for a later season (for example \"Saison 2\") still opens the series' Season 1 list, so pick episodes knowing they are Season 1. Shows whose Season 1 page uses special or custom episode numbering show no episodes rather than wrongly numbered ones. Your saved shows still open, but episodes saved in progress with 0.3.3 will not resume: reopen them from the episode list. The site's address is unchanged (anime-sama.to; its other official addresses redirect there). Measured 10 December 2026 on a 20-show French sample: search, episode lists, stream links and the start of the video stream. Not verified: full playback on a device, spoken language, subtitles, and the site's other video players.",
+      "releaseNotes" : "0.3.5 follows Anime-Sama to its new address, anime-sama.tv. Since 13 December 2026 the old address (anime-sama.to) only shows a page saying the site moved, so 0.3.4 found nothing. Nothing else changed. Your saved shows and saved episodes keep working: the site kept the same show and episode IDs. What it plays: Season 1 only, in VOSTFR only (Japanese audio with French subtitles, shown as Sub), through the site's Vidmoly player. Not available: Season 2 and later, films, OAV, specials, \"Kai\" and other edits, and VF (French dub). VF is never played in place of VOSTFR, and a Dub request returns nothing. Searching for a later season (for example \"Saison 2\") still opens the series' Season 1 list, so pick episodes knowing they are Season 1. Shows whose Season 1 page uses special episode numbering show no episodes rather than wrongly numbered ones. Measured 19 December 2026 on 30 French shows: search, episode lists, stream links and the start of the video stream. Not verified: full playback on a device, spoken language, subtitles, and the site's other video players. If the site moves again, this version will stop finding shows until it is updated.",
       "releaseTrack" : "beta",
       "status" : "active",
-      "version" : "0.3.4"
+      "version" : "0.3.5"
     },
     {
       "contentRating" : "unknown",
@@ -328,10 +328,10 @@
     }
   ],
   "enabled" : true,
-  "generatedAt" : 1797967902,
+  "generatedAt" : 1797968120,
   "name" : "AROKI Connectors",
   "publicKey" : "BYKainAr2pxVfWxSSQJHG79Xl\/mnkTuIl1ujEmR+1V4=",
   "repositoryID" : "aroki-connectors",
   "schemaVersion" : 1,
-  "signature" : "UV588Sj8UdJQjjX01efJmue0Bm6WYJWoB7ffD2m5bFViFaQBUa5VLvs44ZahLONM+Ef5TAvf3dOpeBfOoJFnDA=="
+  "signature" : "KipwUPozKPBV4xEeL8r9nElJWc\/r+n7B\/d88qb\/Mie3S5bCNAf+DtCC\/2BKMb0+FP0JbmItOMCO6LwRGnzDVCw=="
 }
