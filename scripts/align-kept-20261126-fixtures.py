@@ -55,6 +55,14 @@ REVIEWED_HOST_MOVES = {
 root = Path(sys.argv[1])
 connector_id = sys.argv[2]
 candidate_raw = (root / "connectors" / (connector_id + ".json")).read_bytes()
+# Reviewed 22 Dec 2026 Home/Browse catalogue additions are pinned by exact bytes in their own script.
+import importlib.util
+_spec = importlib.util.spec_from_file_location(
+    "align_catalogue_20261222", Path(__file__).resolve().parent / "align-catalogue-20261222-fixtures.py")
+_catalogue = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_catalogue)
+if _catalogue.admit(root, connector_id):
+    raise SystemExit(0)
 move = REVIEWED_HOST_MOVES.get(connector_id)
 if move and hashlib.sha256(candidate_raw).hexdigest() == move["sha256"]:
     manifest = json.loads(candidate_raw)
