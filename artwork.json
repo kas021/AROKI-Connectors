@@ -249,16 +249,16 @@
       "id" : "kickassanime",
       "language" : "en",
       "manifest" : {
-        "path" : "connectors\/kickassanime\/releases\/c5204dc83cf8f7a9cd4a56969400bf1475537b0415b562aa6ff2341958ed6ae3\/connector.json",
-        "sha256" : "c5204dc83cf8f7a9cd4a56969400bf1475537b0415b562aa6ff2341958ed6ae3",
-        "signature" : "tb3LSaJPBev0Q95hgap0MVAiRhO7Tcyjt+f2o07tspWGPQ7WyrUoq\/AXL0UBKHlvdPQ6MBxaclHBSerGS8DHAw=="
+        "path" : "connectors\/kickassanime\/releases\/b60bfe636218d73ca8ebdde8ee7eb04b90f6db9fc51a6fdfcce232dd7a894f36\/connector.json",
+        "sha256" : "b60bfe636218d73ca8ebdde8ee7eb04b90f6db9fc51a6fdfcce232dd7a894f36",
+        "signature" : "ffnszZqjOBGCNVC8UaNIV3zefh2rJcf07IwRjPXdhxbiZkeKvEBByNS7M9FrfpBi\/ArFUABYJLJ0nHEdvtC3Ag=="
       },
       "minimumAppVersion" : "2.1.36",
       "name" : "KickAssAnime",
-      "releaseNotes" : "0.1.2: no resolver change. Corrects the authorization note: this module was first published on 22 Nov 2026 without the owner's authorization; the owner reviewed it and asked to keep it on 26 Nov 2026 after testing. KickAssAnime source (kaa.lt JSON catalogue, krussdomi player). Sub only: the site's HLS master carries several audio tracks (Japanese default plus English and others) and Aroki 2.1.36 cannot choose a track per request, so Dub is not offered. Measured 26 Nov 2026 with the 2.1.36 engine tool: 25 corpus titles, middle episode; 21 reached the HLS playlist and first video segment. The 4 misses were titles the site lists under a different name or has no video for. Not verified: playback on a device, which audio track the device plays, and subtitle timing.",
+      "releaseNotes" : "0.2.0: adds a Home and Browse catalogue from the site's own lists: Popular and Recently updated, with the same language filter as search. Includes the 0.1.3 host move to kaa.al. Search, details, episodes and streams are unchanged. Known limit: Recently updated shows 30 of the site's 36 rows per page. Checked on 22 Dec 2026 with the engine tool, not on a device. Previous notes: 0.1.3: KickAssAnime moved from kaa.lt to kaa.al (kaa.lt now answers 301 to kaa.al), so every request was refused by the host allow-list. Host changed; no other resolver change. 0.1.2: no resolver change. Corrects the authorization note: this module was first published on 22 Nov 2026 without the owner's authorization; the owner reviewed it and asked to keep it on 26 Nov 2026 after testing. KickAssAnime source (kaa.al JSON catalogue, krussdomi player). Sub only: the site's HLS master carries several audio tracks (Japanese default plus English and others) and Aroki 2.1.36 cannot choose a track per request, so Dub is not offered. Measured 26 Nov 2026 with the 2.1.36 engine tool: 25 corpus titles, middle episode; 21 reached the HLS playlist and first video segment. The 4 misses were titles the site lists under a different name or has no video for. Not verified: playback on a device, which audio track the device plays, and subtitle timing.",
       "releaseTrack" : "beta",
       "status" : "active",
-      "version" : "0.1.2"
+      "version" : "0.2.0"
     },
     {
       "contentRating" : "unknown",
@@ -328,10 +328,10 @@
     }
   ],
   "enabled" : true,
-  "generatedAt" : 1797967708,
+  "generatedAt" : 1797967902,
   "name" : "AROKI Connectors",
   "publicKey" : "BYKainAr2pxVfWxSSQJHG79Xl\/mnkTuIl1ujEmR+1V4=",
   "repositoryID" : "aroki-connectors",
   "schemaVersion" : 1,
-  "signature" : "tltJA8kaoLw8fHaX9hO26violRTeqqyL5qoxwUQO7bJMiNnJUbQwk6MSSqTWsiPyCaRfW8FoORMsMsUiA5gIDA=="
+  "signature" : "UV588Sj8UdJQjjX01efJmue0Bm6WYJWoB7ffD2m5bFViFaQBUa5VLvs44ZahLONM+Ef5TAvf3dOpeBfOoJFnDA=="
 }
