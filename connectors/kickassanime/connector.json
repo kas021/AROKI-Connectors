@@ -3,7 +3,7 @@
   "id": "kickassanime",
   "familyID": "kickassanime",
   "name": "KickAssAnime",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "minimumAppVersion": "2.1.36",
   "contentType": "video",
   "language": "en",
@@ -15,11 +15,12 @@
     "note": "First published on 22 Nov 2026 without the owner's authorization; reviewed and kept at the owner's request on 26 Nov 2026 after testing. Not a rights determination."
   },
   "allowedHosts": [
-    "kaa.lt",
+    "kaa.al",
     "krussdomi.com",
     "*.krussdomi.com"
   ],
   "capabilities": [
+    "discovery",
     "search",
     "details",
     "episodes",
@@ -31,14 +32,151 @@
     "maxResponseBytes": 2097152
   },
   "operations": {
+    "discovery": {
+      "sections": [
+        {
+          "id": "popular",
+          "title": "Popular",
+          "semantic": "popular",
+          "request": {
+            "method": "GET",
+            "urlTemplate": "https://kaa.al/api/show/popular?page={page}",
+            "headers": {
+              "Accept": "application/json",
+              "Referer": "https://kaa.al/"
+            }
+          },
+          "response": {
+            "format": "json"
+          },
+          "pagination": {
+            "type": "pageParam",
+            "start": 1,
+            "maxPages": 20
+          },
+          "items": {
+            "collection": "result[*]",
+            "fields": {
+              "sourceID": {
+                "path": "slug"
+              },
+              "title": {
+                "path": "title_en",
+                "fallbacks": [
+                  {
+                    "path": "title"
+                  }
+                ]
+              },
+              "posterURL": {
+                "path": "poster.hq",
+                "transforms": [
+                  {
+                    "op": "template",
+                    "value": "https://kaa.al/image/poster/{value}.webp",
+                    "encodeValue": true
+                  }
+                ]
+              }
+            },
+            "metadata": {
+              "genres": {
+                "collection": "genres[*]"
+              },
+              "year": {
+                "path": "year"
+              },
+              "status": {
+                "path": "status"
+              }
+            }
+          }
+        },
+        {
+          "id": "recent",
+          "title": "Recently updated",
+          "semantic": "recent",
+          "request": {
+            "method": "GET",
+            "urlTemplate": "https://kaa.al/api/show/recent?type=all&page={page}",
+            "headers": {
+              "Accept": "application/json",
+              "Referer": "https://kaa.al/"
+            }
+          },
+          "response": {
+            "format": "json"
+          },
+          "pagination": {
+            "type": "pageParam",
+            "start": 1,
+            "maxPages": 10
+          },
+          "items": {
+            "collection": {
+              "path": "result[*]",
+              "where": [
+                {
+                  "path": "locales[0]",
+                  "oneOf": [
+                    "ja-JP",
+                    "en-US",
+                    "es-419",
+                    "es-ES",
+                    "pt-BR",
+                    "fr-FR",
+                    "de-DE",
+                    "it-IT"
+                  ]
+                }
+              ]
+            },
+            "fields": {
+              "sourceID": {
+                "path": "slug"
+              },
+              "title": {
+                "path": "title_en",
+                "fallbacks": [
+                  {
+                    "path": "title"
+                  }
+                ]
+              },
+              "posterURL": {
+                "path": "poster.hq",
+                "transforms": [
+                  {
+                    "op": "template",
+                    "value": "https://kaa.al/image/poster/{value}.webp",
+                    "encodeValue": true
+                  }
+                ]
+              }
+            },
+            "metadata": {
+              "genres": {
+                "collection": "genres[*]"
+              },
+              "year": {
+                "path": "year"
+              },
+              "status": {
+                "path": "status"
+              }
+            }
+          }
+        }
+      ]
+    },
     "search": {
       "request": {
         "method": "POST",
-        "urlTemplate": "https://kaa.lt/api/fsearch",
+        "urlTemplate": "https://kaa.al/api/fsearch",
         "headers": {
           "Accept": "application/json",
-          "Referer": "https://kaa.lt/",
-          "Origin": "https://kaa.lt"
+          "Referer": "https://kaa.al/",
+          "Origin": "https://kaa.al"
         },
         "body": "{\"query\":\"{query}\",\"page\":1}"
       },
@@ -81,7 +219,7 @@
             "transforms": [
               {
                 "op": "template",
-                "value": "https://kaa.lt/image/poster/{value}.webp",
+                "value": "https://kaa.al/image/poster/{value}.webp",
                 "encodeValue": true
               }
             ]
@@ -103,10 +241,10 @@
     "details": {
       "request": {
         "method": "GET",
-        "urlTemplate": "https://kaa.lt/api/show/{titleID}",
+        "urlTemplate": "https://kaa.al/api/show/{titleID}",
         "headers": {
           "Accept": "application/json",
-          "Referer": "https://kaa.lt/"
+          "Referer": "https://kaa.al/"
         }
       },
       "response": {
@@ -129,7 +267,7 @@
           "transforms": [
             {
               "op": "template",
-              "value": "https://kaa.lt/image/poster/{value}.webp",
+              "value": "https://kaa.al/image/poster/{value}.webp",
               "encodeValue": true
             }
           ]
@@ -145,10 +283,10 @@
     "episodes": {
       "request": {
         "method": "GET",
-        "urlTemplate": "https://kaa.lt/api/show/{titleID}/episodes?page={page}&lang=ja-JP",
+        "urlTemplate": "https://kaa.al/api/show/{titleID}/episodes?page={page}&lang=ja-JP",
         "headers": {
           "Accept": "application/json",
-          "Referer": "https://kaa.lt/"
+          "Referer": "https://kaa.al/"
         }
       },
       "response": {
@@ -186,10 +324,10 @@
         {
           "request": {
             "method": "GET",
-            "urlTemplate": "https://kaa.lt/api/show/{titleID}/episode/ep-x-{episodeID}",
+            "urlTemplate": "https://kaa.al/api/show/{titleID}/episode/ep-x-{episodeID}",
             "headers": {
               "Accept": "application/json",
-              "Referer": "https://kaa.lt/"
+              "Referer": "https://kaa.al/"
             }
           },
           "response": {
@@ -211,10 +349,10 @@
         {
           "request": {
             "method": "GET",
-            "urlTemplate": "https://kaa.lt/api/show/{titleID}/episode/{episodePath}",
+            "urlTemplate": "https://kaa.al/api/show/{titleID}/episode/{episodePath}",
             "headers": {
               "Accept": "application/json",
-              "Referer": "https://kaa.lt/"
+              "Referer": "https://kaa.al/"
             }
           },
           "response": {
@@ -254,7 +392,7 @@
             "follow": "player",
             "headers": {
               "Accept": "text/html",
-              "Referer": "https://kaa.lt/"
+              "Referer": "https://kaa.al/"
             }
           },
           "response": {
@@ -317,5 +455,5 @@
   "requiredEngineFeatures": [
     "typed-graph-context-v1"
   ],
-  "releaseNotes": "0.1.2: no resolver change. Corrects the authorization note: this module was first published on 22 Nov 2026 without the owner's authorization; the owner reviewed it and asked to keep it on 26 Nov 2026 after testing. KickAssAnime source (kaa.lt JSON catalogue, krussdomi player). Sub only: the site's HLS master carries several audio tracks (Japanese default plus English and others) and Aroki 2.1.36 cannot choose a track per request, so Dub is not offered. Measured 26 Nov 2026 with the 2.1.36 engine tool: 25 corpus titles, middle episode; 21 reached the HLS playlist and first video segment. The 4 misses were titles the site lists under a different name or has no video for. Not verified: playback on a device, which audio track the device plays, and subtitle timing."
+  "releaseNotes": "0.2.0: adds a Home and Browse catalogue from the site's own lists: Popular and Recently updated, with the same language filter as search. Includes the 0.1.3 host move to kaa.al. Search, details, episodes and streams are unchanged. Known limit: Recently updated shows 30 of the site's 36 rows per page. Checked on 22 Dec 2026 with the engine tool, not on a device. Previous notes: 0.1.3: KickAssAnime moved from kaa.lt to kaa.al (kaa.lt now answers 301 to kaa.al), so every request was refused by the host allow-list. Host changed; no other resolver change. 0.1.2: no resolver change. Corrects the authorization note: this module was first published on 22 Nov 2026 without the owner's authorization; the owner reviewed it and asked to keep it on 26 Nov 2026 after testing. KickAssAnime source (kaa.al JSON catalogue, krussdomi player). Sub only: the site's HLS master carries several audio tracks (Japanese default plus English and others) and Aroki 2.1.36 cannot choose a track per request, so Dub is not offered. Measured 26 Nov 2026 with the 2.1.36 engine tool: 25 corpus titles, middle episode; 21 reached the HLS playlist and first video segment. The 4 misses were titles the site lists under a different name or has no video for. Not verified: playback on a device, which audio track the device plays, and subtitle timing."
 }
