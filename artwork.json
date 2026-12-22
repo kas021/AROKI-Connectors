@@ -315,23 +315,23 @@
       "id" : "animeunity-it",
       "language" : "it",
       "manifest" : {
-        "path" : "connectors\/animeunity-it\/releases\/f68ddde97b6e9f0f4c26d275e5c63b0402a43d1d957da25fa14d739d571e2ef2\/connector.json",
-        "sha256" : "f68ddde97b6e9f0f4c26d275e5c63b0402a43d1d957da25fa14d739d571e2ef2",
-        "signature" : "eHTnga91LUF3cj\/Lpiu+Jc+WC0GdCtmYyOsygMjLzaF6T0XZezUDG1tmujCXx8GgRCgCP\/mnHhTWSJXtAgZXAg=="
+        "path" : "connectors\/animeunity-it\/releases\/14dd19ae3732fe00ed3ba9384c0c0e085289fda7e8c648eadf9d20b3bd5cfb49\/connector.json",
+        "sha256" : "14dd19ae3732fe00ed3ba9384c0c0e085289fda7e8c648eadf9d20b3bd5cfb49",
+        "signature" : "a2hvCHiL2g93oy9V3zCY9fbVwjQvoDOACQUbLRdRJNwOJT9vXgXW33QtV++JVI4ZwbLpsUxlDj\/++xf\/1InKBQ=="
       },
       "minimumAppVersion" : "2.1.36",
       "name" : "AnimeUnity (ITA)",
-      "releaseNotes" : "0.1.2: AnimeUnity moved from animeunity.cx to animeunity.cv, so the module stopped working. It now uses the new address; nothing else about how shows, episodes or video are found has changed, and saved shows keep working because the site kept its show and episode numbers. AnimeUnity Italian anime catalogue. Sub plays the site's JPN version (Japanese audio, normally with Italian subtitles); Dub plays the site's ITA version (Italian audio). The audio version is picked from the site's own per-episode language list and checked again on the episode page, so a Dub request never returns the Japanese version and a Sub request never returns the Italian dub. Known limit: Dub reads only the first entry of that list, so an episode the site lists as JPN first and ITA second offers no Dub stream although the dub exists. Video is HLS from VixCloud. Checked 10 Dec 2026 with the 2.1.36 engine tool: Naruto played in Sub and Dub; a Japanese-only show offered no Dub and an Italian-only show offered no Sub, as intended; plus a 50-show anime sample. Search uses the site's own titles, so some names are not found. Genres are not shown. Device playback, subtitle presence and spoken language were not verified.",
+      "releaseNotes" : "0.2.0: adds a Home and Browse catalogue from the site's own archive list (\/api\/archive, the same endpoint search already uses): Più visti, Aggiunti di recente, In corso, Meglio valutati and four genres (Azione, Commedia, Fantasy, Romantico), 30 titles per page. Lists show every show the site has, like search does; Sub or Dub is still chosen per episode. Search, details, episodes and streams are unchanged. The lists were checked on 22 Dec 2026 with the engine tool, not on a device. Previous notes: 0.1.2: AnimeUnity moved from animeunity.cx to animeunity.cv, so the module stopped working. It now uses the new address; nothing else about how shows, episodes or video are found has changed, and saved shows keep working because the site kept its show and episode numbers. AnimeUnity Italian anime catalogue. Sub plays the site's JPN version (Japanese audio, normally with Italian subtitles); Dub plays the site's ITA version (Italian audio). The audio version is picked from the site's own per-episode language list and checked again on the episode page, so a Dub request never returns the Japanese version and a Sub request never returns the Italian dub. Known limit: Dub reads only the first entry of that list, so an episode the site lists as JPN first and ITA second offers no Dub stream although the dub exists. Video is HLS from VixCloud. Checked 10 Dec 2026 with the 2.1.36 engine tool: Naruto played in Sub and Dub; a Japanese-only show offered no Dub and an Italian-only show offered no Sub, as intended; plus a 50-show anime sample. Search uses the site's own titles, so some names are not found. Genres are not shown. Device playback, subtitle presence and spoken language were not verified.",
       "releaseTrack" : "beta",
       "status" : "active",
-      "version" : "0.1.2"
+      "version" : "0.2.0"
     }
   ],
   "enabled" : true,
-  "generatedAt" : 1797967301,
+  "generatedAt" : 1797967505,
   "name" : "AROKI Connectors",
   "publicKey" : "BYKainAr2pxVfWxSSQJHG79Xl\/mnkTuIl1ujEmR+1V4=",
   "repositoryID" : "aroki-connectors",
   "schemaVersion" : 1,
-  "signature" : "nUmG0KUAYETBI8hlztq9D1tJNw3OwBtYLhOa\/sVSxLEiVcpDTDE\/QwSCr5Uw3yoyUK9hTJHVV9FfJmh+i6KQBg=="
+  "signature" : "w\/Su2j2VERT8bNVDZ+megFpTLehtImWkdgiXzg\/JxkhL5wQR47QMcEnexTaX8K95kRyBPiJ4TtQ0VOX42rU6Cg=="
 }
