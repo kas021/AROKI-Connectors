@@ -6,6 +6,11 @@ capability and the new operations.discovery lists. Search, details, episodes, st
 limits, required engine features and authorization are unchanged. Every list reuses the search
 operation's item mapping and request headers and reads the host search already reads.
 
+KickAssAnime 0.2.0 additionally carries the reviewed kaa.lt -> kaa.al site move (the site now answers
+on kaa.al only), so it is compared with published 0.1.2 after that one host rewrite. Its two lists
+are the site's own Popular and Recently updated JSON lists; Popular rows carry no language field, so
+that list reads the same rows without the search language filter.
+
 Run by align-kept-20261126-fixtures.py. A candidate that is not listed here is left to that script.
 """
 import hashlib
@@ -31,6 +36,18 @@ REVIEWED = {
         "sections": ["popular", "recent", "ongoing", "top-rated", "action", "comedy", "fantasy", "romance"],
         "test_class": "AnimeUnityIT020CatalogueTests",
     },
+    "kickassanime": {
+        "sha256": "b60bfe636218d73ca8ebdde8ee7eb04b90f6db9fc51a6fdfcce232dd7a894f36",
+        "version": "0.2.0",
+        "published_sha256": "c5204dc83cf8f7a9cd4a56969400bf1475537b0415b562aa6ff2341958ed6ae3",
+        "published_version": "0.1.2",
+        "old_host": "kaa.lt",
+        "new_host": "kaa.al",
+        "sections": ["popular", "recent"],
+        "max_pages": {"popular": 20, "recent": 10},
+        "unfiltered": ["popular"],
+        "test_class": "KickAssAnime020CatalogueTests",
+    },
 }
 
 
@@ -53,15 +70,18 @@ def admit(root, connector_id):
             or manifest["version"] != entry["version"] or manifest["minimumAppVersion"] != "2.1.36"):
         raise SystemExit(connector_id + " candidate identity differs from the reviewed catalogue addition")
 
-    def rest(value):
+    def rest(value, rewrite=False):
         copy = json.loads(json.dumps(value))
         for key in ("version", "releaseNotes", "capabilities"):
             copy.pop(key)
         copy["operations"].pop("discovery", None)
-        return copy
+        text = json.dumps(copy, sort_keys=True)
+        return text.replace(entry["old_host"], entry["new_host"]) if rewrite and "old_host" in entry else text
 
-    if rest(manifest) != rest(published):
-        raise SystemExit(connector_id + " changes more than version, notes and the catalogue")
+    if "old_host" in entry and entry["old_host"] in rest(manifest):
+        raise SystemExit(connector_id + " still names the old host")
+    if rest(manifest) != rest(published, rewrite=True):
+        raise SystemExit(connector_id + " changes more than version, notes, the reviewed host move and the catalogue")
     if manifest["capabilities"] != ["discovery"] + published["capabilities"]:
         raise SystemExit(connector_id + " capabilities are not the published ones plus discovery")
 
@@ -73,12 +93,21 @@ def admit(root, connector_id):
     for section in discovery["sections"]:
         request = section["request"]
         url = urlsplit(request["urlTemplate"])
+        items = search["items"]
+        if section["id"] in entry.get("unfiltered", []):
+            # Same fields as search, read from the same rows without the search-only row filter.
+            items = dict(items, collection=items["collection"]["path"])
+        headers = search["request"]["headers"]
+        if "old_host" in entry:
+            # A GET list sends the search headers except Origin, which only the search POST needs.
+            headers = {key: value for key, value in headers.items() if key != "Origin"}
+        max_pages = entry.get("max_pages", {}).get(section["id"], 25)
         if (set(section) != {"id", "title", "semantic", "request", "response", "items", "pagination"}
                 or set(request) != {"method", "urlTemplate", "headers"} or request["method"] != "GET"
                 or url.scheme != "https" or url.hostname != search_host
-                or request["headers"] != search["request"]["headers"]
-                or section["response"] != search["response"] or section["items"] != search["items"]
-                or section["pagination"] != {"type": "pageParam", "start": 1, "maxPages": 25}
+                or request["headers"] != headers
+                or section["response"] != search["response"] or section["items"] != items
+                or section["pagination"] != {"type": "pageParam", "start": 1, "maxPages": max_pages}
                 or request["urlTemplate"].count("{page}") != 1 or "{" in request["urlTemplate"].replace("{page}", "")):
             raise SystemExit(connector_id + " catalogue list " + section["id"] + " is not a reviewed search-shaped list")
 
@@ -105,14 +134,21 @@ final class %(cls)s: XCTestCase {
         XCTAssertEqual(manifest.status, .active)
         XCTAssertTrue(manifest.capabilities.contains(.discovery))
         XCTAssertEqual(manifest.operations.discovery?.sections.map(\\.id), [%(sections)s])
-        XCTAssertEqual(manifest.operations.discovery?.sections.map(\\.items),
-                       Array(repeating: manifest.operations.search.items, count: %(count)d))
+%(items)s
     }
 }
 ''' % {"cls": entry["test_class"], "id": connector_id, "sha": entry["sha256"], "version": entry["version"],
-       "sections": ", ".join('"' + s + '"' for s in entry["sections"]), "count": len(entry["sections"])})
+       "sections": ", ".join('"' + s + '"' for s in entry["sections"]),
+       "items": ("        XCTAssertEqual(manifest.operations.discovery?.sections.map(\\.items),\n"
+                 "                       Array(repeating: manifest.operations.search.items, count: %d))" % len(entry["sections"]))
+                if "old_host" not in entry else
+                ('        XCTAssertTrue(manifest.allowedHosts.contains { $0.matches(host: "%s") })\n'
+                 '        XCTAssertFalse(manifest.allowedHosts.contains { $0.matches(host: "%s") })\n'
+                 "        XCTAssertEqual(manifest.operations.streams?.variants, [.sub])"
+                 % (entry["new_host"], entry["old_host"]))})
     print("Verified exact reviewed " + connector_id + " " + entry["version"] + "; identical to published "
-          + entry["published_version"] + " except version, releaseNotes and the added "
+          + entry["published_version"] + " except version, releaseNotes, "
+          + ((entry["old_host"] + " -> " + entry["new_host"] + ", ") if "old_host" in entry else "") + "and the added "
           + str(len(entry["sections"])) + "-list catalogue")
     return True
 
