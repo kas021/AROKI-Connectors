@@ -3,7 +3,7 @@
   "id": "animeworld-it",
   "familyID": "animeworld-it",
   "name": "AnimeWorld (SUB ITA)",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "minimumAppVersion": "2.1.36",
   "contentType": "video",
   "language": "it",
@@ -20,6 +20,7 @@
     "*.sweetpixel.org"
   ],
   "capabilities": [
+    "discovery",
     "search",
     "details",
     "episodes",
@@ -31,6 +32,410 @@
     "maxResponseBytes": 2097152
   },
   "operations": {
+    "discovery": {
+      "sections": [
+        {
+          "id": "popular",
+          "title": "Più visti",
+          "semantic": "all",
+          "request": {
+            "method": "GET",
+            "urlTemplate": "https://www.animeworld.ac/filter?dub=0&sort=6&page={page}",
+            "headers": {
+              "Accept-Language": "it-IT,it;q=0.9,en;q=0.6"
+            }
+          },
+          "response": {
+            "format": "html"
+          },
+          "pagination": {
+            "type": "pageParam",
+            "start": 1,
+            "maxPages": 25
+          },
+          "items": {
+            "collection": "div.film-list > div.item:not(:has(div.dub)):not(:has(a.poster[href*='-ita.']))",
+            "fields": {
+              "sourceID": {
+                "selector": "a.poster",
+                "part": "attr",
+                "attr": "href",
+                "transforms": [
+                  {
+                    "op": "removePrefix",
+                    "value": "/play/"
+                  }
+                ]
+              },
+              "title": {
+                "selector": "a.name",
+                "part": "text",
+                "transforms": [
+                  {
+                    "op": "trim"
+                  }
+                ]
+              },
+              "posterURL": {
+                "selector": "a.poster img",
+                "part": "attr",
+                "attr": "src"
+              }
+            }
+          }
+        },
+        {
+          "id": "recent",
+          "title": "Ultime aggiunte",
+          "semantic": "recent",
+          "request": {
+            "method": "GET",
+            "urlTemplate": "https://www.animeworld.ac/filter?dub=0&sort=1&page={page}",
+            "headers": {
+              "Accept-Language": "it-IT,it;q=0.9,en;q=0.6"
+            }
+          },
+          "response": {
+            "format": "html"
+          },
+          "pagination": {
+            "type": "pageParam",
+            "start": 1,
+            "maxPages": 25
+          },
+          "items": {
+            "collection": "div.film-list > div.item:not(:has(div.dub)):not(:has(a.poster[href*='-ita.']))",
+            "fields": {
+              "sourceID": {
+                "selector": "a.poster",
+                "part": "attr",
+                "attr": "href",
+                "transforms": [
+                  {
+                    "op": "removePrefix",
+                    "value": "/play/"
+                  }
+                ]
+              },
+              "title": {
+                "selector": "a.name",
+                "part": "text",
+                "transforms": [
+                  {
+                    "op": "trim"
+                  }
+                ]
+              },
+              "posterURL": {
+                "selector": "a.poster img",
+                "part": "attr",
+                "attr": "src"
+              }
+            }
+          }
+        },
+        {
+          "id": "ongoing",
+          "title": "In corso",
+          "semantic": "custom",
+          "request": {
+            "method": "GET",
+            "urlTemplate": "https://www.animeworld.ac/filter?dub=0&status=0&sort=6&page={page}",
+            "headers": {
+              "Accept-Language": "it-IT,it;q=0.9,en;q=0.6"
+            }
+          },
+          "response": {
+            "format": "html"
+          },
+          "pagination": {
+            "type": "pageParam",
+            "start": 1,
+            "maxPages": 25
+          },
+          "items": {
+            "collection": "div.film-list > div.item:not(:has(div.dub)):not(:has(a.poster[href*='-ita.']))",
+            "fields": {
+              "sourceID": {
+                "selector": "a.poster",
+                "part": "attr",
+                "attr": "href",
+                "transforms": [
+                  {
+                    "op": "removePrefix",
+                    "value": "/play/"
+                  }
+                ]
+              },
+              "title": {
+                "selector": "a.name",
+                "part": "text",
+                "transforms": [
+                  {
+                    "op": "trim"
+                  }
+                ]
+              },
+              "posterURL": {
+                "selector": "a.poster img",
+                "part": "attr",
+                "attr": "src"
+              }
+            }
+          }
+        },
+        {
+          "id": "top-rated",
+          "title": "Meglio valutati",
+          "semantic": "custom",
+          "request": {
+            "method": "GET",
+            "urlTemplate": "https://www.animeworld.ac/filter?dub=0&sort=7&page={page}",
+            "headers": {
+              "Accept-Language": "it-IT,it;q=0.9,en;q=0.6"
+            }
+          },
+          "response": {
+            "format": "html"
+          },
+          "pagination": {
+            "type": "pageParam",
+            "start": 1,
+            "maxPages": 25
+          },
+          "items": {
+            "collection": "div.film-list > div.item:not(:has(div.dub)):not(:has(a.poster[href*='-ita.']))",
+            "fields": {
+              "sourceID": {
+                "selector": "a.poster",
+                "part": "attr",
+                "attr": "href",
+                "transforms": [
+                  {
+                    "op": "removePrefix",
+                    "value": "/play/"
+                  }
+                ]
+              },
+              "title": {
+                "selector": "a.name",
+                "part": "text",
+                "transforms": [
+                  {
+                    "op": "trim"
+                  }
+                ]
+              },
+              "posterURL": {
+                "selector": "a.poster img",
+                "part": "attr",
+                "attr": "src"
+              }
+            }
+          }
+        },
+        {
+          "id": "azione",
+          "title": "Azione",
+          "semantic": "genre",
+          "request": {
+            "method": "GET",
+            "urlTemplate": "https://www.animeworld.ac/filter?dub=0&genre=1&sort=6&page={page}",
+            "headers": {
+              "Accept-Language": "it-IT,it;q=0.9,en;q=0.6"
+            }
+          },
+          "response": {
+            "format": "html"
+          },
+          "pagination": {
+            "type": "pageParam",
+            "start": 1,
+            "maxPages": 25
+          },
+          "items": {
+            "collection": "div.film-list > div.item:not(:has(div.dub)):not(:has(a.poster[href*='-ita.']))",
+            "fields": {
+              "sourceID": {
+                "selector": "a.poster",
+                "part": "attr",
+                "attr": "href",
+                "transforms": [
+                  {
+                    "op": "removePrefix",
+                    "value": "/play/"
+                  }
+                ]
+              },
+              "title": {
+                "selector": "a.name",
+                "part": "text",
+                "transforms": [
+                  {
+                    "op": "trim"
+                  }
+                ]
+              },
+              "posterURL": {
+                "selector": "a.poster img",
+                "part": "attr",
+                "attr": "src"
+              }
+            }
+          }
+        },
+        {
+          "id": "commedia",
+          "title": "Commedia",
+          "semantic": "genre",
+          "request": {
+            "method": "GET",
+            "urlTemplate": "https://www.animeworld.ac/filter?dub=0&genre=4&sort=6&page={page}",
+            "headers": {
+              "Accept-Language": "it-IT,it;q=0.9,en;q=0.6"
+            }
+          },
+          "response": {
+            "format": "html"
+          },
+          "pagination": {
+            "type": "pageParam",
+            "start": 1,
+            "maxPages": 25
+          },
+          "items": {
+            "collection": "div.film-list > div.item:not(:has(div.dub)):not(:has(a.poster[href*='-ita.']))",
+            "fields": {
+              "sourceID": {
+                "selector": "a.poster",
+                "part": "attr",
+                "attr": "href",
+                "transforms": [
+                  {
+                    "op": "removePrefix",
+                    "value": "/play/"
+                  }
+                ]
+              },
+              "title": {
+                "selector": "a.name",
+                "part": "text",
+                "transforms": [
+                  {
+                    "op": "trim"
+                  }
+                ]
+              },
+              "posterURL": {
+                "selector": "a.poster img",
+                "part": "attr",
+                "attr": "src"
+              }
+            }
+          }
+        },
+        {
+          "id": "fantasy",
+          "title": "Fantasy",
+          "semantic": "genre",
+          "request": {
+            "method": "GET",
+            "urlTemplate": "https://www.animeworld.ac/filter?dub=0&genre=9&sort=6&page={page}",
+            "headers": {
+              "Accept-Language": "it-IT,it;q=0.9,en;q=0.6"
+            }
+          },
+          "response": {
+            "format": "html"
+          },
+          "pagination": {
+            "type": "pageParam",
+            "start": 1,
+            "maxPages": 25
+          },
+          "items": {
+            "collection": "div.film-list > div.item:not(:has(div.dub)):not(:has(a.poster[href*='-ita.']))",
+            "fields": {
+              "sourceID": {
+                "selector": "a.poster",
+                "part": "attr",
+                "attr": "href",
+                "transforms": [
+                  {
+                    "op": "removePrefix",
+                    "value": "/play/"
+                  }
+                ]
+              },
+              "title": {
+                "selector": "a.name",
+                "part": "text",
+                "transforms": [
+                  {
+                    "op": "trim"
+                  }
+                ]
+              },
+              "posterURL": {
+                "selector": "a.poster img",
+                "part": "attr",
+                "attr": "src"
+              }
+            }
+          }
+        },
+        {
+          "id": "romantico",
+          "title": "Romantico",
+          "semantic": "genre",
+          "request": {
+            "method": "GET",
+            "urlTemplate": "https://www.animeworld.ac/filter?dub=0&genre=46&sort=6&page={page}",
+            "headers": {
+              "Accept-Language": "it-IT,it;q=0.9,en;q=0.6"
+            }
+          },
+          "response": {
+            "format": "html"
+          },
+          "pagination": {
+            "type": "pageParam",
+            "start": 1,
+            "maxPages": 25
+          },
+          "items": {
+            "collection": "div.film-list > div.item:not(:has(div.dub)):not(:has(a.poster[href*='-ita.']))",
+            "fields": {
+              "sourceID": {
+                "selector": "a.poster",
+                "part": "attr",
+                "attr": "href",
+                "transforms": [
+                  {
+                    "op": "removePrefix",
+                    "value": "/play/"
+                  }
+                ]
+              },
+              "title": {
+                "selector": "a.name",
+                "part": "text",
+                "transforms": [
+                  {
+                    "op": "trim"
+                  }
+                ]
+              },
+              "posterURL": {
+                "selector": "a.poster img",
+                "part": "attr",
+                "attr": "src"
+              }
+            }
+          }
+        }
+      ]
+    },
     "search": {
       "request": {
         "method": "GET",
@@ -196,5 +601,5 @@
       }
     }
   },
-  "releaseNotes": "0.1.1: no resolver change. Corrects the authorization note: this module was first published on 22 Nov 2026 without the owner's authorization; the owner reviewed it and asked to keep it on 26 Nov 2026 after testing. AnimeWorld entries the site lists as SUB ITA (Japanese audio with Italian subtitles) only. ITA dub entries are a separate site entry and are excluded from search; an ITA page lists no episodes, and Dub requests return no stream. Measured 26 Nov 2026 with the 2.1.36 engine tool: 25 entries sampled from the site's A-Z listing, middle episode; 23 reached a valid video file with the sampled title. The 2 failures were Italian-dub-only entries, which this module excludes by design. The site uses Italian, English or romaji titles, so some names are not found. Device playback, subtitle presence and spoken language were not verified."
+  "releaseNotes": "0.2.0: adds a Home and Browse catalogue: eight paged lists from the site's own /filter page, all Sub only (dub=0, and the same dub/-ita item exclusion as search): Più visti, Ultime aggiunte, In corso, Meglio valutati and four genres (Azione, Commedia, Fantasy, Romantico). Search, details, episodes and streams are unchanged. Known limit: each list page shows the first 30 of the site's 40 titles. The lists were checked on 22 Dec 2026 with the engine tool, not on a device. Previous notes: 0.1.1: no resolver change. Corrects the authorization note: this module was first published on 22 Nov 2026 without the owner's authorization; the owner reviewed it and asked to keep it on 26 Nov 2026 after testing. AnimeWorld entries the site lists as SUB ITA (Japanese audio with Italian subtitles) only. ITA dub entries are a separate site entry and are excluded from search; an ITA page lists no episodes, and Dub requests return no stream. Measured 26 Nov 2026 with the 2.1.36 engine tool: 25 entries sampled from the site's A-Z listing, middle episode; 23 reached a valid video file with the sampled title. The 2 failures were Italian-dub-only entries, which this module excludes by design. The site uses Italian, English or romaji titles, so some names are not found. Device playback, subtitle presence and spoken language were not verified."
 }

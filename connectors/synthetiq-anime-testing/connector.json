@@ -3,7 +3,7 @@
   "id": "synthetiq-anime-testing",
   "familyID": "synthetiq-anime-testing",
   "name": "Synthetiq Anime",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "minimumAppVersion": "2.1.36",
   "contentType": "video",
   "language": "en",
@@ -52,7 +52,7 @@
     "maxConcurrentRequests": 2,
     "maxResponseBytes": 2500000
   },
-  "releaseNotes": "0.1.4 adds genres, year and status to Home, Browse and search cards so Find a niche can filter this source. Title identity, episode, Sub/Dub and playback routes are unchanged from 0.1.3. Measured on 15 Nov 2026 on a Mac test run: 49 of 50 sampled titles reached playable video. The Niche screen and spoken language were not checked on a device. Requires Aroki 2.1.36 or newer.",
+  "releaseNotes": "0.1.5: some episodes returned their video and subtitle addresses with the address prefix written twice, so they did not play. The doubled prefix is now removed. No other change; checked on 22 Dec 2026 with the engine tool, not on a device. Previous notes: 0.1.4 adds genres, year and status to Home, Browse and search cards so Find a niche can filter this source. Title identity, episode, Sub/Dub and playback routes are unchanged from 0.1.3. Measured on 15 Nov 2026 on a Mac test run: 49 of 50 sampled titles reached playable video. The Niche screen and spoken language were not checked on a device. Requires Aroki 2.1.36 or newer.",
   "operations": {
     "discovery": {
       "sections": [
@@ -422,6 +422,11 @@
                     "op": "template",
                     "value": "https://og.bakayaro.live/{value}",
                     "encodeValue": false
+                  },
+                  {
+                    "op": "replaceFirst",
+                    "find": "https://og.bakayaro.live/https://",
+                    "with": "https://"
                   }
                 ]
               },
@@ -442,6 +447,11 @@
                       "op": "template",
                       "value": "https://og.bakayaro.live/{value}",
                       "encodeValue": false
+                    },
+                    {
+                      "op": "replaceFirst",
+                      "find": "https://og.bakayaro.live/https://",
+                      "with": "https://"
                     }
                   ]
                 },
