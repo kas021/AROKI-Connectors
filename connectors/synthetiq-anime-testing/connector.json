@@ -3,7 +3,7 @@
   "id": "synthetiq-anime-testing",
   "familyID": "synthetiq-anime-testing",
   "name": "Synthetiq Anime",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "minimumAppVersion": "2.1.36",
   "contentType": "video",
   "language": "en",
@@ -44,7 +44,8 @@
     "numbered-catalogue-v1",
     "catalogue-fallback-v1",
     "graph-post-v1",
-    "typed-graph-context-v1"
+    "typed-graph-context-v1",
+    "bounded-mirrors-v1"
   ],
   "downloadSupport": "hls",
   "limits": {
@@ -52,7 +53,7 @@
     "maxConcurrentRequests": 2,
     "maxResponseBytes": 2500000
   },
-  "releaseNotes": "0.1.5: some episodes returned their video and subtitle addresses with the address prefix written twice, so they did not play. The doubled prefix is now removed. No other change; checked on 22 Dec 2026 with the engine tool, not on a device. Previous notes: 0.1.4 adds genres, year and status to Home, Browse and search cards so Find a niche can filter this source. Title identity, episode, Sub/Dub and playback routes are unchanged from 0.1.3. Measured on 15 Nov 2026 on a Mac test run: 49 of 50 sampled titles reached playable video. The Niche screen and spoken language were not checked on a device. Requires Aroki 2.1.36 or newer.",
+  "releaseNotes": "0.1.6: AniKage stopped listing its main video server for some older shows (Naruto was the confirmed case), so those episodes found no video. If the main server has nothing, the module now tries AniKage's second server (\"ken\"), which keeps Sub and Dub as separate videos. Shows that already played use the same route as before. Measured on 27 Dec 2026 with the engine tool on a Mac, not on a device; spoken language was not listened to. Previous notes: 0.1.5 removed a doubled address prefix. 0.1.4 added genres, year and status to cards. Requires Aroki 2.1.36 or newer.",
   "operations": {
     "discovery": {
       "sections": [
@@ -301,174 +302,350 @@
       }
     },
     "streams": {
-      "variants": [
-        "sub",
-        "dub"
-      ],
-      "finalMediaPolicy": "public-https",
-      "playbackHeaders": {
-        "Referer": "https://anikage.cc/",
-        "Origin": "https://anikage.cc",
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36"
-      },
-      "steps": [
+      "mirrors": [
         {
-          "request": {
-            "method": "POST",
-            "urlTemplate": "https://graphql.anilist.co",
-            "headers": {
-              "Accept": "application/json"
-            },
-            "body": "{\"query\":\"query{Media(idMal:{titleID},type:ANIME){ id title{ romaji } format seasonYear }}\"}"
+          "variants": [
+            "sub",
+            "dub"
+          ],
+          "finalMediaPolicy": "public-https",
+          "playbackHeaders": {
+            "Referer": "https://anikage.cc/",
+            "Origin": "https://anikage.cc",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36"
           },
-          "response": {
-            "format": "json"
-          },
-          "extract": {
-            "context": {
-              "title": {
-                "path": "data.Media.title.romaji"
-              },
-              "catalogueID": {
-                "path": "data.Media.id"
-              },
-              "format": {
-                "path": "data.Media.format"
-              },
-              "year": {
-                "path": "data.Media.seasonYear"
-              }
-            }
-          }
-        },
-        {
-          "request": {
-            "method": "GET",
-            "urlTemplate": "https://anikage.cc/api/media/anime/browse?q={title}&format={format}&yearMin={year}&yearMax={year}&page=1",
-            "headers": {
-              "Accept": "application/json, text/plain, */*",
-              "Referer": "https://anikage.cc/",
-              "Origin": "https://anikage.cc",
-              "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36"
-            }
-          },
-          "response": {
-            "format": "json"
-          },
-          "extract": {
-            "select": {
-              "collection": "data",
-              "matches": [
-                {
-                  "paths": [
-                    "anilistId"
-                  ],
-                  "context": "catalogueID",
-                  "comparison": "integer"
+          "steps": [
+            {
+              "request": {
+                "method": "POST",
+                "urlTemplate": "https://graphql.anilist.co",
+                "headers": {
+                  "Accept": "application/json"
                 },
-                {
-                  "paths": [
-                    "title.romaji",
-                    "title.english",
-                    "title.native"
-                  ],
-                  "context": "title",
-                  "comparison": "normalized-text"
-                },
-                {
-                  "paths": [
-                    "year"
-                  ],
-                  "context": "year",
-                  "comparison": "integer"
-                },
-                {
-                  "paths": [
-                    "format"
-                  ],
-                  "context": "format",
-                  "comparison": "string"
-                }
-              ]
-            },
-            "context": {
-              "slug": {
-                "path": "slug"
-              }
-            }
-          }
-        },
-        {
-          "request": {
-            "method": "GET",
-            "urlTemplate": "https://anikage.cc/api/media/anime/{slug}/episodes/{episodeID}/sources?provider=koto&lang={variant}&refresh=1",
-            "headers": {
-              "Accept": "application/json, text/plain, */*",
-              "Referer": "https://anikage.cc/",
-              "Origin": "https://anikage.cc",
-              "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36"
-            }
-          },
-          "response": {
-            "format": "json"
-          },
-          "extract": {
-            "collection": "sources[*]",
-            "fields": {
-              "url": {
-                "path": "url",
-                "transforms": [
-                  {
-                    "op": "template",
-                    "value": "https://og.bakayaro.live/{value}",
-                    "encodeValue": false
+                "body": "{\"query\":\"query{Media(idMal:{titleID},type:ANIME){ id title{ romaji } format seasonYear }}\"}"
+              },
+              "response": {
+                "format": "json"
+              },
+              "extract": {
+                "context": {
+                  "title": {
+                    "path": "data.Media.title.romaji"
                   },
-                  {
-                    "op": "replaceFirst",
-                    "find": "https://og.bakayaro.live/https://",
-                    "with": "https://"
+                  "catalogueID": {
+                    "path": "data.Media.id"
+                  },
+                  "format": {
+                    "path": "data.Media.format"
+                  },
+                  "year": {
+                    "path": "data.Media.seasonYear"
                   }
-                ]
-              },
-              "qualityLabel": {
-                "path": "quality"
-              },
-              "mediaTypeHint": {
-                "literal": "hls"
+                }
               }
             },
-            "subtitles": {
-              "collection": "subtitles[*]",
-              "fields": {
-                "url": {
-                  "path": "file",
-                  "transforms": [
+            {
+              "request": {
+                "method": "GET",
+                "urlTemplate": "https://anikage.cc/api/media/anime/browse?q={title}&format={format}&yearMin={year}&yearMax={year}&page=1",
+                "headers": {
+                  "Accept": "application/json, text/plain, */*",
+                  "Referer": "https://anikage.cc/",
+                  "Origin": "https://anikage.cc",
+                  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36"
+                }
+              },
+              "response": {
+                "format": "json"
+              },
+              "extract": {
+                "select": {
+                  "collection": "data",
+                  "matches": [
                     {
-                      "op": "template",
-                      "value": "https://og.bakayaro.live/{value}",
-                      "encodeValue": false
+                      "paths": [
+                        "anilistId"
+                      ],
+                      "context": "catalogueID",
+                      "comparison": "integer"
                     },
                     {
-                      "op": "replaceFirst",
-                      "find": "https://og.bakayaro.live/https://",
-                      "with": "https://"
-                    }
-                  ]
-                },
-                "label": {
-                  "path": "label"
-                },
-                "languageCode": {
-                  "path": "srclang",
-                  "fallbacks": [
+                      "paths": [
+                        "title.romaji",
+                        "title.english",
+                        "title.native"
+                      ],
+                      "context": "title",
+                      "comparison": "normalized-text"
+                    },
                     {
-                      "path": "language"
+                      "paths": [
+                        "year"
+                      ],
+                      "context": "year",
+                      "comparison": "integer"
+                    },
+                    {
+                      "paths": [
+                        "format"
+                      ],
+                      "context": "format",
+                      "comparison": "string"
                     }
                   ]
+                },
+                "context": {
+                  "slug": {
+                    "path": "slug"
+                  }
+                }
+              }
+            },
+            {
+              "request": {
+                "method": "GET",
+                "urlTemplate": "https://anikage.cc/api/media/anime/{slug}/episodes/{episodeID}/sources?provider=koto&lang={variant}&refresh=1",
+                "headers": {
+                  "Accept": "application/json, text/plain, */*",
+                  "Referer": "https://anikage.cc/",
+                  "Origin": "https://anikage.cc",
+                  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36"
+                }
+              },
+              "response": {
+                "format": "json"
+              },
+              "extract": {
+                "collection": "sources[*]",
+                "fields": {
+                  "url": {
+                    "path": "url",
+                    "transforms": [
+                      {
+                        "op": "template",
+                        "value": "https://og.bakayaro.live/{value}",
+                        "encodeValue": false
+                      },
+                      {
+                        "op": "replaceFirst",
+                        "find": "https://og.bakayaro.live/https://",
+                        "with": "https://"
+                      }
+                    ]
+                  },
+                  "qualityLabel": {
+                    "path": "quality"
+                  },
+                  "mediaTypeHint": {
+                    "literal": "hls"
+                  }
+                },
+                "subtitles": {
+                  "collection": "subtitles[*]",
+                  "fields": {
+                    "url": {
+                      "path": "file",
+                      "transforms": [
+                        {
+                          "op": "template",
+                          "value": "https://og.bakayaro.live/{value}",
+                          "encodeValue": false
+                        },
+                        {
+                          "op": "replaceFirst",
+                          "find": "https://og.bakayaro.live/https://",
+                          "with": "https://"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "path": "label"
+                    },
+                    "languageCode": {
+                      "path": "srclang",
+                      "fallbacks": [
+                        {
+                          "path": "language"
+                        }
+                      ]
+                    }
+                  }
                 }
               }
             }
-          }
+          ]
+        },
+        {
+          "variants": [
+            "sub",
+            "dub"
+          ],
+          "finalMediaPolicy": "public-https",
+          "playbackHeaders": {
+            "Referer": "https://anikage.cc/",
+            "Origin": "https://anikage.cc",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36"
+          },
+          "steps": [
+            {
+              "request": {
+                "method": "POST",
+                "urlTemplate": "https://graphql.anilist.co",
+                "headers": {
+                  "Accept": "application/json"
+                },
+                "body": "{\"query\":\"query{Media(idMal:{titleID},type:ANIME){ id title{ romaji } format seasonYear }}\"}"
+              },
+              "response": {
+                "format": "json"
+              },
+              "extract": {
+                "context": {
+                  "title": {
+                    "path": "data.Media.title.romaji"
+                  },
+                  "catalogueID": {
+                    "path": "data.Media.id"
+                  },
+                  "format": {
+                    "path": "data.Media.format"
+                  },
+                  "year": {
+                    "path": "data.Media.seasonYear"
+                  }
+                }
+              }
+            },
+            {
+              "request": {
+                "method": "GET",
+                "urlTemplate": "https://anikage.cc/api/media/anime/browse?q={title}&format={format}&yearMin={year}&yearMax={year}&page=1",
+                "headers": {
+                  "Accept": "application/json, text/plain, */*",
+                  "Referer": "https://anikage.cc/",
+                  "Origin": "https://anikage.cc",
+                  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36"
+                }
+              },
+              "response": {
+                "format": "json"
+              },
+              "extract": {
+                "select": {
+                  "collection": "data",
+                  "matches": [
+                    {
+                      "paths": [
+                        "anilistId"
+                      ],
+                      "context": "catalogueID",
+                      "comparison": "integer"
+                    },
+                    {
+                      "paths": [
+                        "title.romaji",
+                        "title.english",
+                        "title.native"
+                      ],
+                      "context": "title",
+                      "comparison": "normalized-text"
+                    },
+                    {
+                      "paths": [
+                        "year"
+                      ],
+                      "context": "year",
+                      "comparison": "integer"
+                    },
+                    {
+                      "paths": [
+                        "format"
+                      ],
+                      "context": "format",
+                      "comparison": "string"
+                    }
+                  ]
+                },
+                "context": {
+                  "slug": {
+                    "path": "slug"
+                  }
+                }
+              }
+            },
+            {
+              "request": {
+                "method": "GET",
+                "urlTemplate": "https://anikage.cc/api/media/anime/{slug}/episodes/{episodeID}/sources?provider=ken&lang={variant}",
+                "headers": {
+                  "Accept": "application/json, text/plain, */*",
+                  "Referer": "https://anikage.cc/",
+                  "Origin": "https://anikage.cc",
+                  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36"
+                }
+              },
+              "response": {
+                "format": "json"
+              },
+              "extract": {
+                "collection": "sources[*]",
+                "fields": {
+                  "url": {
+                    "path": "url",
+                    "transforms": [
+                      {
+                        "op": "template",
+                        "value": "https://og.bakayaro.live/m3u8/{value}",
+                        "encodeValue": false
+                      },
+                      {
+                        "op": "replaceFirst",
+                        "find": "https://og.bakayaro.live/m3u8/https://",
+                        "with": "https://"
+                      }
+                    ]
+                  },
+                  "qualityLabel": {
+                    "path": "quality"
+                  },
+                  "mediaTypeHint": {
+                    "literal": "hls"
+                  }
+                },
+                "subtitles": {
+                  "collection": "subtitles[*]",
+                  "fields": {
+                    "url": {
+                      "path": "file",
+                      "transforms": [
+                        {
+                          "op": "template",
+                          "value": "https://og.bakayaro.live/{value}",
+                          "encodeValue": false
+                        },
+                        {
+                          "op": "replaceFirst",
+                          "find": "https://og.bakayaro.live/https://",
+                          "with": "https://"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "path": "label"
+                    },
+                    "languageCode": {
+                      "path": "srclang",
+                      "fallbacks": [
+                        {
+                          "path": "language"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
         }
       ]
     }
