@@ -1,0 +1,818 @@
+{
+  "schemaVersion": 1,
+  "id": "animeunity-it",
+  "familyID": "animeunity-it",
+  "name": "AnimeUnity (ITA)",
+  "version": "0.2.1",
+  "minimumAppVersion": "2.1.36",
+  "contentType": "video",
+  "language": "it",
+  "contentRating": "unknown",
+  "releaseTrack": "beta",
+  "status": "active",
+  "authorization": {
+    "basis": "personal",
+    "note": "First published on 22 Nov 2026 without the owner's authorization; reviewed and kept at the owner's request on 26 Nov 2026 after testing. Not a rights determination."
+  },
+  "allowedHosts": [
+    "animeunity.cv",
+    "img.animeunity.cv",
+    "vixcloud.cc",
+    "*.vix-content.net"
+  ],
+  "capabilities": [
+    "discovery",
+    "search",
+    "details",
+    "episodes",
+    "streams"
+  ],
+  "limits": {
+    "timeoutMilliseconds": 15000,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 2097152
+  },
+  "requiredEngineFeatures": [
+    "bounded-mirrors-v1",
+    "literal-selection-v1",
+    "line-literal-assignment-v1",
+    "encoded-query-v1",
+    "typed-graph-context-v1",
+    "episode-pagination-v1"
+  ],
+  "operations": {
+    "discovery": {
+      "sections": [
+        {
+          "id": "popular",
+          "title": "Più visti",
+          "semantic": "all",
+          "request": {
+            "method": "GET",
+            "urlTemplate": "https://animeunity.cv/api/archive?sort_by=views&page={page}",
+            "headers": {
+              "Accept": "application/json",
+              "X-Requested-With": "XMLHttpRequest",
+              "Referer": "https://animeunity.cv/archive"
+            }
+          },
+          "response": {
+            "format": "json"
+          },
+          "pagination": {
+            "type": "pageParam",
+            "start": 1,
+            "maxPages": 25
+          },
+          "items": {
+            "collection": "data[*]",
+            "fields": {
+              "sourceID": {
+                "path": "id"
+              },
+              "title": {
+                "path": "title"
+              },
+              "posterURL": {
+                "path": "images.poster"
+              }
+            },
+            "metadata": {
+              "year": {
+                "path": "year"
+              },
+              "status": {
+                "path": "default_status"
+              }
+            }
+          }
+        },
+        {
+          "id": "recent",
+          "title": "Aggiunti di recente",
+          "semantic": "recent",
+          "request": {
+            "method": "GET",
+            "urlTemplate": "https://animeunity.cv/api/archive?sort_by=latest&page={page}",
+            "headers": {
+              "Accept": "application/json",
+              "X-Requested-With": "XMLHttpRequest",
+              "Referer": "https://animeunity.cv/archive"
+            }
+          },
+          "response": {
+            "format": "json"
+          },
+          "pagination": {
+            "type": "pageParam",
+            "start": 1,
+            "maxPages": 25
+          },
+          "items": {
+            "collection": "data[*]",
+            "fields": {
+              "sourceID": {
+                "path": "id"
+              },
+              "title": {
+                "path": "title"
+              },
+              "posterURL": {
+                "path": "images.poster"
+              }
+            },
+            "metadata": {
+              "year": {
+                "path": "year"
+              },
+              "status": {
+                "path": "default_status"
+              }
+            }
+          }
+        },
+        {
+          "id": "ongoing",
+          "title": "In corso",
+          "semantic": "custom",
+          "request": {
+            "method": "GET",
+            "urlTemplate": "https://animeunity.cv/api/archive?status=ongoing&sort_by=views&page={page}",
+            "headers": {
+              "Accept": "application/json",
+              "X-Requested-With": "XMLHttpRequest",
+              "Referer": "https://animeunity.cv/archive"
+            }
+          },
+          "response": {
+            "format": "json"
+          },
+          "pagination": {
+            "type": "pageParam",
+            "start": 1,
+            "maxPages": 25
+          },
+          "items": {
+            "collection": "data[*]",
+            "fields": {
+              "sourceID": {
+                "path": "id"
+              },
+              "title": {
+                "path": "title"
+              },
+              "posterURL": {
+                "path": "images.poster"
+              }
+            },
+            "metadata": {
+              "year": {
+                "path": "year"
+              },
+              "status": {
+                "path": "default_status"
+              }
+            }
+          }
+        },
+        {
+          "id": "top-rated",
+          "title": "Meglio valutati",
+          "semantic": "custom",
+          "request": {
+            "method": "GET",
+            "urlTemplate": "https://animeunity.cv/api/archive?sort_by=score&page={page}",
+            "headers": {
+              "Accept": "application/json",
+              "X-Requested-With": "XMLHttpRequest",
+              "Referer": "https://animeunity.cv/archive"
+            }
+          },
+          "response": {
+            "format": "json"
+          },
+          "pagination": {
+            "type": "pageParam",
+            "start": 1,
+            "maxPages": 25
+          },
+          "items": {
+            "collection": "data[*]",
+            "fields": {
+              "sourceID": {
+                "path": "id"
+              },
+              "title": {
+                "path": "title"
+              },
+              "posterURL": {
+                "path": "images.poster"
+              }
+            },
+            "metadata": {
+              "year": {
+                "path": "year"
+              },
+              "status": {
+                "path": "default_status"
+              }
+            }
+          }
+        },
+        {
+          "id": "action",
+          "title": "Azione",
+          "semantic": "genre",
+          "request": {
+            "method": "GET",
+            "urlTemplate": "https://animeunity.cv/api/archive?genres%5B%5D=1&sort_by=views&page={page}",
+            "headers": {
+              "Accept": "application/json",
+              "X-Requested-With": "XMLHttpRequest",
+              "Referer": "https://animeunity.cv/archive"
+            }
+          },
+          "response": {
+            "format": "json"
+          },
+          "pagination": {
+            "type": "pageParam",
+            "start": 1,
+            "maxPages": 25
+          },
+          "items": {
+            "collection": "data[*]",
+            "fields": {
+              "sourceID": {
+                "path": "id"
+              },
+              "title": {
+                "path": "title"
+              },
+              "posterURL": {
+                "path": "images.poster"
+              }
+            },
+            "metadata": {
+              "year": {
+                "path": "year"
+              },
+              "status": {
+                "path": "default_status"
+              }
+            }
+          }
+        },
+        {
+          "id": "comedy",
+          "title": "Commedia",
+          "semantic": "genre",
+          "request": {
+            "method": "GET",
+            "urlTemplate": "https://animeunity.cv/api/archive?genres%5B%5D=5&sort_by=views&page={page}",
+            "headers": {
+              "Accept": "application/json",
+              "X-Requested-With": "XMLHttpRequest",
+              "Referer": "https://animeunity.cv/archive"
+            }
+          },
+          "response": {
+            "format": "json"
+          },
+          "pagination": {
+            "type": "pageParam",
+            "start": 1,
+            "maxPages": 25
+          },
+          "items": {
+            "collection": "data[*]",
+            "fields": {
+              "sourceID": {
+                "path": "id"
+              },
+              "title": {
+                "path": "title"
+              },
+              "posterURL": {
+                "path": "images.poster"
+              }
+            },
+            "metadata": {
+              "year": {
+                "path": "year"
+              },
+              "status": {
+                "path": "default_status"
+              }
+            }
+          }
+        },
+        {
+          "id": "fantasy",
+          "title": "Fantasy",
+          "semantic": "genre",
+          "request": {
+            "method": "GET",
+            "urlTemplate": "https://animeunity.cv/api/archive?genres%5B%5D=9&sort_by=views&page={page}",
+            "headers": {
+              "Accept": "application/json",
+              "X-Requested-With": "XMLHttpRequest",
+              "Referer": "https://animeunity.cv/archive"
+            }
+          },
+          "response": {
+            "format": "json"
+          },
+          "pagination": {
+            "type": "pageParam",
+            "start": 1,
+            "maxPages": 25
+          },
+          "items": {
+            "collection": "data[*]",
+            "fields": {
+              "sourceID": {
+                "path": "id"
+              },
+              "title": {
+                "path": "title"
+              },
+              "posterURL": {
+                "path": "images.poster"
+              }
+            },
+            "metadata": {
+              "year": {
+                "path": "year"
+              },
+              "status": {
+                "path": "default_status"
+              }
+            }
+          }
+        },
+        {
+          "id": "romance",
+          "title": "Romantico",
+          "semantic": "genre",
+          "request": {
+            "method": "GET",
+            "urlTemplate": "https://animeunity.cv/api/archive?genres%5B%5D=32&sort_by=views&page={page}",
+            "headers": {
+              "Accept": "application/json",
+              "X-Requested-With": "XMLHttpRequest",
+              "Referer": "https://animeunity.cv/archive"
+            }
+          },
+          "response": {
+            "format": "json"
+          },
+          "pagination": {
+            "type": "pageParam",
+            "start": 1,
+            "maxPages": 25
+          },
+          "items": {
+            "collection": "data[*]",
+            "fields": {
+              "sourceID": {
+                "path": "id"
+              },
+              "title": {
+                "path": "title"
+              },
+              "posterURL": {
+                "path": "images.poster"
+              }
+            },
+            "metadata": {
+              "year": {
+                "path": "year"
+              },
+              "status": {
+                "path": "default_status"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "search": {
+      "request": {
+        "method": "GET",
+        "urlTemplate": "https://animeunity.cv/api/archive?query={query}",
+        "headers": {
+          "Accept": "application/json",
+          "X-Requested-With": "XMLHttpRequest",
+          "Referer": "https://animeunity.cv/archive"
+        }
+      },
+      "response": {
+        "format": "json"
+      },
+      "items": {
+        "collection": "data[*]",
+        "fields": {
+          "sourceID": {
+            "path": "id"
+          },
+          "title": {
+            "path": "title"
+          },
+          "posterURL": {
+            "path": "images.poster"
+          }
+        },
+        "metadata": {
+          "year": {
+            "path": "year"
+          },
+          "status": {
+            "path": "default_status"
+          }
+        }
+      }
+    },
+    "details": {
+      "request": {
+        "method": "GET",
+        "urlTemplate": "https://animeunity.cv/anime/{titleID}-a",
+        "headers": {
+          "Accept": "text/html"
+        }
+      },
+      "response": {
+        "format": "html-attr-json",
+        "selector": "#app",
+        "attribute": "data-page"
+      },
+      "extract": {
+        "title": {
+          "path": "props.anime.title"
+        },
+        "synopsis": {
+          "path": "props.anime.plot"
+        },
+        "posterURL": {
+          "path": "props.anime.images.poster"
+        },
+        "year": {
+          "path": "props.anime.year"
+        }
+      }
+    },
+    "episodes": {
+      "request": {
+        "method": "GET",
+        "urlTemplate": "https://animeunity.cv/api/anime/{titleID}/episodes?start={offset}&limit={limit}",
+        "headers": {
+          "Accept": "application/json",
+          "X-Requested-With": "XMLHttpRequest",
+          "Referer": "https://animeunity.cv/"
+        }
+      },
+      "response": {
+        "format": "json"
+      },
+      "pagination": {
+        "type": "offset",
+        "start": 1,
+        "maxPages": 25,
+        "pageSize": 120,
+        "firstItem": 1
+      },
+      "extract": {
+        "collection": "episodes[*]",
+        "fields": {
+          "episodeID": {
+            "path": "id"
+          },
+          "episodeNumber": {
+            "path": "number",
+            "transforms": [
+              {
+                "op": "firstInteger"
+              }
+            ]
+          },
+          "title": {
+            "path": "number",
+            "transforms": [
+              {
+                "op": "template",
+                "value": "Episodio {value}"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "streams": {
+      "mirrors": [
+        {
+          "variants": [
+            "sub",
+            "dub"
+          ],
+          "playbackHeaders": {
+            "Referer": "https://vixcloud.cc/",
+            "Origin": "https://vixcloud.cc"
+          },
+          "steps": [
+            {
+              "request": {
+                "method": "GET",
+                "urlTemplate": "https://animeunity.cv/api/episodes/{episodeID}/downloads",
+                "headers": {
+                  "Accept": "application/json",
+                  "X-Requested-With": "XMLHttpRequest",
+                  "Referer": "https://animeunity.cv/"
+                }
+              },
+              "response": {
+                "format": "json"
+              },
+              "extract": {
+                "context": {
+                  "video": {
+                    "path": "[0].id"
+                  },
+                  "audio": {
+                    "path": "[0].language",
+                    "transforms": [
+                      {
+                        "op": "template",
+                        "value": "{variant}:{value}"
+                      }
+                    ],
+                    "allowedValues": [
+                      "sub:jpn",
+                      "dub:ita"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "request": {
+                "method": "GET",
+                "urlTemplate": "https://animeunity.cv/anime/{titleID}-a/{video}",
+                "headers": {
+                  "Accept": "text/html",
+                  "Referer": "https://animeunity.cv/"
+                }
+              },
+              "response": {
+                "format": "html-attr-json",
+                "selector": "#app",
+                "attribute": "data-page"
+              },
+              "extract": {
+                "context": {
+                  "embed": {
+                    "kind": "url",
+                    "path": "props.embedUrl"
+                  },
+                  "pageaudio": {
+                    "path": "props.video.language",
+                    "transforms": [
+                      {
+                        "op": "template",
+                        "value": "{variant}:{value}"
+                      }
+                    ],
+                    "allowedValues": [
+                      "sub:jpn",
+                      "dub:ita"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "request": {
+                "method": "GET",
+                "follow": "embed",
+                "headers": {
+                  "Accept": "text/html",
+                  "Referer": "https://animeunity.cv/"
+                }
+              },
+              "response": {
+                "format": "literal-selection",
+                "scriptSelector": "script:containsData(window.masterPlaylist)",
+                "selection": {
+                  "kind": "assignment",
+                  "name": "window.masterPlaylist",
+                  "lineTerminatedAssignment": true
+                }
+              },
+              "extract": {
+                "context": {
+                  "token": {
+                    "path": "value.params.token"
+                  },
+                  "expires": {
+                    "path": "value.params.expires"
+                  }
+                }
+              }
+            },
+            {
+              "request": {
+                "method": "GET",
+                "follow": "embed",
+                "headers": {
+                  "Accept": "text/html",
+                  "Referer": "https://animeunity.cv/"
+                }
+              },
+              "response": {
+                "format": "literal-selection",
+                "scriptSelector": "script:containsData(window.masterPlaylist)",
+                "selection": {
+                  "kind": "assignment",
+                  "name": "window.masterPlaylist",
+                  "lineTerminatedAssignment": true
+                }
+              },
+              "extract": {
+                "collection": "@",
+                "fields": {
+                  "url": {
+                    "path": "value.url",
+                    "transforms": [
+                      {
+                        "op": "appendQuery",
+                        "items": {
+                          "token": "{token}",
+                          "expires": "{expires}",
+                          "h": "1"
+                        }
+                      }
+                    ]
+                  },
+                  "mediaTypeHint": {
+                    "literal": "hls"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "variants": [
+            "sub",
+            "dub"
+          ],
+          "playbackHeaders": {
+            "Referer": "https://vixcloud.cc/",
+            "Origin": "https://vixcloud.cc"
+          },
+          "steps": [
+            {
+              "request": {
+                "method": "GET",
+                "urlTemplate": "https://animeunity.cv/api/episodes/{episodeID}/downloads",
+                "headers": {
+                  "Accept": "application/json",
+                  "X-Requested-With": "XMLHttpRequest",
+                  "Referer": "https://animeunity.cv/"
+                }
+              },
+              "response": {
+                "format": "json"
+              },
+              "extract": {
+                "context": {
+                  "video": {
+                    "path": "[1].id"
+                  },
+                  "audio": {
+                    "path": "[1].language",
+                    "transforms": [
+                      {
+                        "op": "template",
+                        "value": "{variant}:{value}"
+                      }
+                    ],
+                    "allowedValues": [
+                      "sub:jpn",
+                      "dub:ita"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "request": {
+                "method": "GET",
+                "urlTemplate": "https://animeunity.cv/anime/{titleID}-a/{video}",
+                "headers": {
+                  "Accept": "text/html",
+                  "Referer": "https://animeunity.cv/"
+                }
+              },
+              "response": {
+                "format": "html-attr-json",
+                "selector": "#app",
+                "attribute": "data-page"
+              },
+              "extract": {
+                "context": {
+                  "embed": {
+                    "kind": "url",
+                    "path": "props.embedUrl"
+                  },
+                  "pageaudio": {
+                    "path": "props.video.language",
+                    "transforms": [
+                      {
+                        "op": "template",
+                        "value": "{variant}:{value}"
+                      }
+                    ],
+                    "allowedValues": [
+                      "sub:jpn",
+                      "dub:ita"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "request": {
+                "method": "GET",
+                "follow": "embed",
+                "headers": {
+                  "Accept": "text/html",
+                  "Referer": "https://animeunity.cv/"
+                }
+              },
+              "response": {
+                "format": "literal-selection",
+                "scriptSelector": "script:containsData(window.masterPlaylist)",
+                "selection": {
+                  "kind": "assignment",
+                  "name": "window.masterPlaylist",
+                  "lineTerminatedAssignment": true
+                }
+              },
+              "extract": {
+                "context": {
+                  "token": {
+                    "path": "value.params.token"
+                  },
+                  "expires": {
+                    "path": "value.params.expires"
+                  }
+                }
+              }
+            },
+            {
+              "request": {
+                "method": "GET",
+                "follow": "embed",
+                "headers": {
+                  "Accept": "text/html",
+                  "Referer": "https://animeunity.cv/"
+                }
+              },
+              "response": {
+                "format": "literal-selection",
+                "scriptSelector": "script:containsData(window.masterPlaylist)",
+                "selection": {
+                  "kind": "assignment",
+                  "name": "window.masterPlaylist",
+                  "lineTerminatedAssignment": true
+                }
+              },
+              "extract": {
+                "collection": "@",
+                "fields": {
+                  "url": {
+                    "path": "value.url",
+                    "transforms": [
+                      {
+                        "op": "appendQuery",
+                        "items": {
+                          "token": "{token}",
+                          "expires": "{expires}",
+                          "h": "1"
+                        }
+                      }
+                    ]
+                  },
+                  "mediaTypeHint": {
+                    "literal": "hls"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "releaseNotes": "0.2.1: fixes Dub (Italian audio) on episodes where AnimeUnity lists the Japanese version first and the Italian one second; before, Dub read only the first entry and said no stream was available although the dub was there (e.g. Fire Force 2, Mushoku Tensei 2, Pokemon (2019), checked 27 Dec 2026). Both entries are now checked for Sub and Dub, and the language is still confirmed twice (the site's per-episode list and the episode page): Dub plays only the ITA version, Sub only the JPN version, and an episode with no Italian dub still offers no Dub. Search, lists, details and episodes are unchanged; saved shows keep working. Known limit: the site's search reads a '-' before a word as 'without this word', so a full title like 'Re:Zero -Starting Life in Another World- 2' can miss the show; 'Re:Zero' finds it. Checked with the 2.1.36 and 2.2.0 engine tools, not on a device; spoken language and subtitles were not checked by listening. Earlier: 0.2.0 added Home and Browse lists from the site's archive (Piu visti, Aggiunti di recente, In corso, Meglio valutati, four genres). 0.1.2 followed the move from animeunity.cx to animeunity.cv; show and episode numbers stayed the same. Sub is the site's JPN version (Japanese audio, usually Italian subtitles); Dub is the ITA version (Italian audio). Video is HLS from VixCloud. Genres are not shown."
+}
