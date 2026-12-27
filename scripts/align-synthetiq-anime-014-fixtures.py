@@ -20,7 +20,35 @@ REVIEWED = {
         "published_sha256": "a8f250f5fde24744d451ca8d93e1bcf920b8756935e48212e61bf545db50c6eb",
         "published_version": "0.1.4",
     },
+    # 0.1.6 (owner-approved 27 Dec 2026): streams become two mirrors. Mirror A is the published 0.1.5
+    # stream graph byte for byte; mirror B is A with only AniKage's ken server and its m3u8 relay route.
+    "9a77e3ec68e2e3a5e9dd4a2a95a3a369abefb90c83f64be0c570716a306c1397": {
+        "version": "0.1.6", "graph_fixture": "SynthetiqAnimeCandidateGraphTests-0.1.6.swift",
+        "published_sha256": "b193fab6528bd10f759fbe2169af99c3fc534480944330666eeb3a84f645c094",
+        "published_version": "0.1.5", "kind": "ken-mirror",
+    },
 }
+KOTO_SOURCES = "sources?provider=koto&lang={variant}&refresh=1"
+KEN_SOURCES = "sources?provider=ken&lang={variant}"
+RELAY = "https://og.bakayaro.live/"
+KEN_RELAY = "https://og.bakayaro.live/m3u8/"
+
+
+def ken_mirror(koto):
+    """The reviewed ken mirror: the koto graph with only the server and the video relay route changed."""
+    ken = json.loads(json.dumps(koto))
+    step = ken["steps"][2]
+    template = step["request"]["urlTemplate"]
+    if template.count(KOTO_SOURCES) != 1 or not template.endswith(KOTO_SOURCES):
+        raise SystemExit("Published Synthetiq Anime source route changed")
+    step["request"]["urlTemplate"] = template.replace(KOTO_SOURCES, KEN_SOURCES)
+    transforms = step["extract"]["fields"]["url"]["transforms"]
+    if transforms != [{"op": "template", "value": RELAY + "{value}", "encodeValue": False}, UNDOUBLE]:
+        raise SystemExit("Published Synthetiq Anime video address transforms changed")
+    step["extract"]["fields"]["url"]["transforms"] = [
+        {"op": "template", "value": KEN_RELAY + "{value}", "encodeValue": False},
+        {"op": "replaceFirst", "find": KEN_RELAY + "https://", "with": "https://"}]
+    return ken
 UNDOUBLE = {"op": "replaceFirst", "find": "https://og.bakayaro.live/https://", "with": "https://"}
 
 root = Path(sys.argv[1])
@@ -56,7 +84,23 @@ if "published_sha256" in release:
                 raise SystemExit("Published Synthetiq Anime address transforms changed")
         return copy
 
-    if without_fix(manifest, True) != without_fix(published, False):
+    if release.get("kind") == "ken-mirror":
+        koto = published["operations"]["streams"]
+        if manifest["operations"]["streams"] != {"mirrors": [koto, ken_mirror(koto)]}:
+            raise SystemExit("Synthetiq Anime 0.1.6 stream mirrors are not the reviewed koto + ken pair")
+        if manifest["requiredEngineFeatures"] != published["requiredEngineFeatures"] + ["bounded-mirrors-v1"]:
+            raise SystemExit("Synthetiq Anime 0.1.6 features are not the published ones plus bounded mirrors")
+
+        def rest(value):
+            copy = json.loads(json.dumps(value))
+            for key in ("version", "releaseNotes", "requiredEngineFeatures"):
+                copy.pop(key)
+            copy["operations"].pop("streams")
+            return copy
+
+        if rest(manifest) != rest(published):
+            raise SystemExit("Synthetiq Anime 0.1.6 changes more than the reviewed stream mirrors")
+    elif without_fix(manifest, True) != without_fix(published, False):
         raise SystemExit("Synthetiq Anime " + release["version"] + " changes more than the reviewed address fix")
 tests = root / "VireoCore/Tests/VireoCoreTests"
 fixtures = Path(__file__).parent / "fixtures"
