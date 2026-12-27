@@ -63,6 +63,13 @@ _catalogue = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_catalogue)
 if _catalogue.admit(root, connector_id):
     raise SystemExit(0)
+# Reviewed 27 Dec 2026 stream-route updates are pinned by exact bytes in their own script.
+_streams_spec = importlib.util.spec_from_file_location(
+    "align_streams_20261227", Path(__file__).resolve().parent / "align-streams-20261227-fixtures.py")
+_streams = importlib.util.module_from_spec(_streams_spec)
+_streams_spec.loader.exec_module(_streams)
+if _streams.admit(root, connector_id):
+    raise SystemExit(0)
 move = REVIEWED_HOST_MOVES.get(connector_id)
 if move and hashlib.sha256(candidate_raw).hexdigest() == move["sha256"]:
     manifest = json.loads(candidate_raw)
