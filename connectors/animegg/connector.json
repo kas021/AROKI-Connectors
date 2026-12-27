@@ -3,7 +3,7 @@
   "id": "animegg",
   "familyID": "animegg",
   "name": "AnimeGG",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "minimumAppVersion": "0.1.0",
   "contentType": "video",
   "language": "en",
@@ -32,7 +32,7 @@
     "streams"
   ],
   "limits": {
-    "timeoutMilliseconds": 20000,
+    "timeoutMilliseconds": 30000,
     "maxConcurrentRequests": 2,
     "maxResponseBytes": 8388608
   },
@@ -46,9 +46,14 @@
           "request": {
             "method": "GET",
             "urlTemplate": "https://www.animegg.org/releases",
-            "headers": { "Accept": "text/html", "Referer": "https://www.animegg.org/" }
+            "headers": {
+              "Accept": "text/html",
+              "Referer": "https://www.animegg.org/"
+            }
           },
-          "response": { "format": "html" },
+          "response": {
+            "format": "html"
+          },
           "items": {
             "collection": "ul.popanime.cats li.fea.release",
             "fields": {
@@ -56,10 +61,27 @@
                 "selector": "a.releaseLink",
                 "part": "attr",
                 "attr": "href",
-                "transforms": [{ "op": "removePrefix", "value": "/series/" }]
+                "transforms": [
+                  {
+                    "op": "removePrefix",
+                    "value": "/series/"
+                  }
+                ]
               },
-              "title": { "selector": "a.releaseLink", "part": "text", "transforms": [{ "op": "trim" }] },
-              "posterURL": { "selector": "div.releaseImg img", "part": "attr", "attr": "src" }
+              "title": {
+                "selector": "a.releaseLink",
+                "part": "text",
+                "transforms": [
+                  {
+                    "op": "trim"
+                  }
+                ]
+              },
+              "posterURL": {
+                "selector": "div.releaseImg img",
+                "part": "attr",
+                "attr": "src"
+              }
             }
           }
         },
@@ -69,21 +91,43 @@
           "semantic": "popular",
           "request": {
             "method": "GET",
-            "urlTemplate": "https://www.animegg.org/",
-            "headers": { "Accept": "text/html", "Referer": "https://www.animegg.org/" }
+            "urlTemplate": "https://www.animegg.org/popular-series",
+            "headers": {
+              "Accept": "text/html",
+              "Referer": "https://www.animegg.org/"
+            }
           },
-          "response": { "format": "html" },
+          "response": {
+            "format": "html"
+          },
           "items": {
-            "collection": "ul.popanime li",
+            "collection": "ul.popanime.cats li.fea",
             "fields": {
               "sourceID": {
                 "selector": "div.rightpop > a",
                 "part": "attr",
                 "attr": "href",
-                "transforms": [{ "op": "removePrefix", "value": "/series/" }]
+                "transforms": [
+                  {
+                    "op": "removePrefix",
+                    "value": "/series/"
+                  }
+                ]
               },
-              "title": { "selector": "div.rightpop > a", "part": "text", "transforms": [{ "op": "trim" }] },
-              "posterURL": { "selector": "div.img img", "part": "attr", "attr": "src" }
+              "title": {
+                "selector": "div.rightpop > a",
+                "part": "text",
+                "transforms": [
+                  {
+                    "op": "trim"
+                  }
+                ]
+              },
+              "posterURL": {
+                "selector": "div.img img",
+                "part": "attr",
+                "attr": "src"
+              }
             }
           }
         }
@@ -186,7 +230,7 @@
         "format": "html"
       },
       "extract": {
-        "collection": "ul.newmanga > li > div",
+        "collection": "ul.newmanga > li > div:has(span.btn-dubbed), ul.newmanga > li > div:has(a:not([href*=\"-dub-episode-\"]) > span.btn-subbed)",
         "fields": {
           "episodeID": {
             "selector": "a.anm_det_pop",
@@ -214,23 +258,44 @@
             "attr": "href",
             "transforms": [
               {
+                "op": "replaceFirst",
+                "find": "-episode-",
+                "with": "/"
+              },
+              {
+                "op": "lastPathComponent"
+              },
+              {
                 "op": "firstInteger"
               }
             ]
           },
           "availableVariants": {
-            "collection": "span.btn-subbed, span.btn-dubbed",
+            "collection": "span.btn-dubbed, a:not([href*=\"-dub-episode-\"]) > span.btn-subbed",
             "transforms": [
-              { "op": "lowercased" },
-              { "op": "replaceFirst", "find": "subbed", "with": "sub" },
-              { "op": "replaceFirst", "find": "dubbed", "with": "dub" }
+              {
+                "op": "lowercased"
+              },
+              {
+                "op": "replaceFirst",
+                "find": "subbed",
+                "with": "sub"
+              },
+              {
+                "op": "replaceFirst",
+                "find": "dubbed",
+                "with": "dub"
+              }
             ]
           }
         }
       }
     },
     "streams": {
-      "variants": ["sub", "dub"],
+      "variants": [
+        "sub",
+        "dub"
+      ],
       "playbackHeaders": {
         "Referer": "https://www.animegg.org/"
       },
@@ -250,7 +315,7 @@
           "extract": {
             "context": {
               "embedID": {
-                "selector": "ul#videos a[data-version^=\"{variant}\"]",
+                "selector": "body:not(:has(div.titleep a[href$=\"-dub\"])) ul#videos a[data-version^=\"{variant}\"], ul#videos a[data-version=\"dubbed\"][data-version^=\"{variant}\"]",
                 "part": "attr",
                 "attr": "data-id"
               }
@@ -288,5 +353,5 @@
       ]
     }
   },
-  "releaseNotes": "M19 labels the server-rendered Latest and Popular discovery sections with fixed semantics for source-aware Home and Browse. The existing bounded per-variant MP4 graph and honest missing-variant failure remain unchanged."
+  "releaseNotes": "Repair for AnimeGG (27 Dec 2026). Popular now reads AnimeGG's own Popular page, so cards show full names (the home page cut long names short, e.g. 'Boruto: Naruto Next...'). Episode lists skip episodes the site lists with no video, which used to fail with an error when opened. Episode numbers are now read from the part after 'episode' in the link, so shows with a year or season number in their name (for example Hunter x Hunter (2011), Pokemon (2019)) are numbered and ordered correctly. Sub and Dub stay separate and come only from the site's SUBBED and DUBBED labels; on AnimeGG's separate '(Dub)' show pages, only DUBBED videos are offered, because the SUBBED entries there were empty when checked. Dub is greyed out where the site has no dub. Measured with the Aroki engine on a 50-show sample and 10 random shows from the site's lists, Sub and Dub. Not verified: playback on a phone, and the spoken language of each video. The site was slow while testing (some pages took 20-35 seconds), so each request may now wait up to 30 seconds instead of 20."
 }
