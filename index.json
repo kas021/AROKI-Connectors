@@ -7,16 +7,16 @@
       "id" : "anikoto",
       "language" : "en",
       "manifest" : {
-        "path" : "connectors\/anikoto\/releases\/8e8086d43d1a2e147f307da2deae6c758465344b0b3a6385a131f1f8081007e7\/connector.json",
-        "sha256" : "8e8086d43d1a2e147f307da2deae6c758465344b0b3a6385a131f1f8081007e7",
-        "signature" : "dx66VSbmn58FH902rlxVhnCfRHfNpMfs7TXy0kGYFHhZv5VLhOS+6rzgFS9+0hf31VNdK2iuBt2dYdzAaibJDQ=="
+        "path" : "connectors\/anikoto\/releases\/4dff5375813aeb649fbbc1da631c14a98c7dbf6b9ed88e38f7c693d8e7367128\/connector.json",
+        "sha256" : "4dff5375813aeb649fbbc1da631c14a98c7dbf6b9ed88e38f7c693d8e7367128",
+        "signature" : "9thk9eRGqlkdQRijz1e7fLomfvvzcPydTr1uFHZybiipMiFerTe1AR+27AXz+yuuAblaKnbvYAPOn9ww1jFvAA=="
       },
       "minimumAppVersion" : "2.2.0",
       "name" : "AniKoto",
-      "releaseNotes" : "0.4.0 needs Aroki 2.2.0 or newer. More titles find their stream: the title is matched by the AniList number AniKoto publishes, then by name, year and format with safer handling of season numbers, series prefixes and year suffixes, then by exact name and year. A wrong season is never accepted. A name match never overrides a different AniList number. AniKoto's other two addresses are used automatically if the main one cannot be reached, and saved titles keep working. Search, episodes and Sub\/Dub handling are unchanged. No new hosts.",
+      "releaseNotes" : "0.4.1 still needs Aroki 2.2.0 or newer. It fixes episodes that said \"No playable Sub stream\" because the usual stream source had nothing for that show (for example Naruto), and new shows whose start year is listed differently on the two sites (for example Huowang, which premiered in December). When the usual source has no stream, AniKoto now tries a second stream server on the same service before giving up. There a show is matched by the AniList number AniKoto publishes plus the year, or by its name and year, or, only when AniKoto publishes no AniList number, by its exact name and the same planned episode count; a different AniList number is never overridden. Sub and Dub stay separate: Dub only plays a stream the service labels Dub, and a show without Dub still reports none. Measured on 27 December 2026: Naruto and Huowang now play in Sub, Naruto also in Dub, and 10 randomly picked AniKoto titles still play. AniKoto's own players were checked and cannot be used, because they hand out the video address only in encrypted form. Not verified: playback on a phone, the spoken language of each stream, and episodes other than the ones tested. Search, episodes and saved titles are unchanged. No new hosts.",
       "releaseTrack" : "beta",
       "status" : "active",
-      "version" : "0.4.0"
+      "version" : "0.4.1"
     },
     {
       "contentRating" : "unknown",
@@ -272,10 +272,10 @@
     }
   ],
   "enabled" : true,
-  "generatedAt" : 1797971161,
+  "generatedAt" : 1798381662,
   "name" : "AROKI Connectors",
   "publicKey" : "BYKainAr2pxVfWxSSQJHG79Xl\/mnkTuIl1ujEmR+1V4=",
   "repositoryID" : "aroki-connectors",
   "schemaVersion" : 1,
-  "signature" : "rF+yxATkHTtbp8pnaeLknT+jKi4eaOLj0VSQ+to52OgcuVYlFhFo83Ww2vUyIhK6iD4qLedESQaZwjODbPPGDw=="
+  "signature" : "3taeuYc\/JAS74XBxGgxNG+B98Q5VOgCm\/IIqJLSiyWXW4kbnVSjBccHF+HGn\/+2P5u0AdaPytiXwF63ZSueADg=="
 }
