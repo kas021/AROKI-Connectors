@@ -55,16 +55,16 @@
       "id" : "animegg",
       "language" : "en",
       "manifest" : {
-        "path" : "connectors\/animegg\/connector.json",
-        "sha256" : "fba5860444a3e3bf42f9712e515634a228a0975d1df9433421bcff9a578a6dee",
-        "signature" : "0Xs0UAb5U3c392VSgbF526Vjcsg45EBwJVV5YRJh6DbzRrWV4lAq+iUR08\/a5bHMHPBsl\/gdzbwHuXPrxM5oAA=="
+        "path" : "connectors\/animegg\/releases\/aea6bd8c013aff22e31646621fde71705f02afc3422772a0054c449fe2beb489\/connector.json",
+        "sha256" : "aea6bd8c013aff22e31646621fde71705f02afc3422772a0054c449fe2beb489",
+        "signature" : "+AlY7dQuPqlAPNgP9ajyL0tZYyYlsgkAGoncXBg40CXwGNIHiuvjwRYYjK8hxATIsWwgkPy2GHS42Kv8TNqvCA=="
       },
       "minimumAppVersion" : "0.1.0",
       "name" : "AnimeGG",
-      "releaseNotes" : "Declares honest per-episode Sub and Dub availability so unavailable audio is disabled before playback.",
+      "releaseNotes" : "Repair for AnimeGG (27 Dec 2026). Popular now reads AnimeGG's own Popular page, so cards show full names (the home page cut long names short, e.g. 'Boruto: Naruto Next...'). Episode lists skip episodes the site lists with no video, which used to fail with an error when opened. Episode numbers are now read from the part after 'episode' in the link, so shows with a year or season number in their name (for example Hunter x Hunter (2011), Pokemon (2019)) are numbered and ordered correctly. Sub and Dub stay separate and come only from the site's SUBBED and DUBBED labels; on AnimeGG's separate '(Dub)' show pages, only DUBBED videos are offered, because the SUBBED entries there were empty when checked. Dub is greyed out where the site has no dub. Measured with the Aroki engine on a 50-show sample and 10 random shows from the site's lists, Sub and Dub. Not verified: playback on a phone, and the spoken language of each video. The site was slow while testing (some pages took 20-35 seconds), so each request may now wait up to 30 seconds instead of 20.",
       "releaseTrack" : "stable",
       "status" : "active",
-      "version" : "1.1.1"
+      "version" : "1.1.2"
     },
     {
       "contentRating" : "unknown",
@@ -328,10 +328,10 @@
     }
   ],
   "enabled" : true,
-  "generatedAt" : 1798381893,
+  "generatedAt" : 1798382089,
   "name" : "AROKI Connectors",
   "publicKey" : "BYKainAr2pxVfWxSSQJHG79Xl\/mnkTuIl1ujEmR+1V4=",
   "repositoryID" : "aroki-connectors",
   "schemaVersion" : 1,
-  "signature" : "dfedbfznbdvD4qok3i1ruzHb235+gD1UXs0QHwccOEWE9hVaDtyhn2LL0l8GJR73DyF8A70DTfNPKwSzuQbbCw=="
+  "signature" : "WIrW+B3mL4Kvg827umtdAZPIWR0DUma4VRqAUA0zGQ9UNGldGaMkyIT5Cxg1jpVF5CaGa6RCAlsDwtj9pdmJAw=="
 }
