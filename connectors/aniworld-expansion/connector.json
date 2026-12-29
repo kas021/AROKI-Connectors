@@ -3,7 +3,7 @@
   "id": "aniworld-expansion",
   "familyID": "aniworld-expansion",
   "name": "AniWorld",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "minimumAppVersion": "2.0.36",
   "requiredEngineFeatures": [
     "mapped-episode-panels-v1",
@@ -11,7 +11,7 @@
     "bounded-mirrors-v1"
   ],
   "contentType": "video",
-  "language": "mul",
+  "language": "de",
   "contentRating": "unknown",
   "releaseTrack": "beta",
   "status": "active",
@@ -119,7 +119,7 @@
         "format": "html"
       },
       "extract": {
-        "collection": "#season-nav a[data-season-pill][href*='/staffel-']:not([href*='/episode-'])",
+        "collection": "#season-nav a[data-season-pill][href*='/staffel-']:not([href*='/episode-']), body:has(.series-hero__langs a[href='/genre/ger']) #season-nav ul:not(:has(li:nth-child(9))) li:has(a[data-season-pill][href*='/staffel-']:not([href*='/episode-']))",
         "fields": {
           "episodeID": {
             "selector": "a",
@@ -158,7 +158,32 @@
           ]
         },
         "variant": {
-          "literal": "sub"
+          "selector": "li",
+          "part": "text",
+          "fallbacks": [
+            {
+              "literal": "sub"
+            }
+          ],
+          "transforms": [
+            {
+              "op": "replaceFirst",
+              "find": "sub",
+              "with": "]sub["
+            },
+            {
+              "op": "template",
+              "value": "dub[{value}]"
+            },
+            {
+              "op": "removeBracketedSegments"
+            },
+            {
+              "op": "replaceFirst",
+              "find": "dubsub",
+              "with": "sub"
+            }
+          ]
         },
         "response": {
           "format": "html"
@@ -233,7 +258,7 @@
                 "context": {
                   "embed": {
                     "kind": "url",
-                    "selector": "button[data-language-id='3'][data-provider-name='Vidmoly'][data-play-url]",
+                    "selector": "button[data-language-id='3'][data-track-key='ja+de'][data-provider-name='Vidmoly'][data-play-url]",
                     "part": "attr",
                     "attr": "data-play-url",
                     "transforms": [
@@ -304,7 +329,78 @@
                 "context": {
                   "embed": {
                     "kind": "url",
-                    "selector": "button[data-language-id='2'][data-provider-name='Vidmoly'][data-play-url]",
+                    "selector": "button[data-language-id='2'][data-track-key='ja+en'][data-provider-name='Vidmoly'][data-play-url]",
+                    "part": "attr",
+                    "attr": "data-play-url",
+                    "transforms": [
+                      {
+                        "op": "absolutize"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "request": {
+                "method": "GET",
+                "follow": "embed",
+                "headers": {
+                  "Referer": "https://aniworld.to/"
+                }
+              },
+              "response": {
+                "format": "literal-selection",
+                "scriptSelector": "script:containsData(player.setup)",
+                "selection": {
+                  "kind": "call-object-fields",
+                  "name": "player.setup",
+                  "properties": [
+                    "sources"
+                  ]
+                }
+              },
+              "extract": {
+                "collection": "value.sources[*]",
+                "fields": {
+                  "url": {
+                    "path": "file",
+                    "transforms": [
+                      {
+                        "op": "absolutize"
+                      }
+                    ]
+                  },
+                  "mediaTypeHint": {
+                    "literal": "hls"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "variants": [
+            "dub"
+          ],
+          "inputHosts": [
+            "aniworld.to"
+          ],
+          "finalMediaPolicy": "public-https",
+          "steps": [
+            {
+              "request": {
+                "method": "GET",
+                "follow": "episodeURL"
+              },
+              "response": {
+                "format": "html"
+              },
+              "extract": {
+                "context": {
+                  "embed": {
+                    "kind": "url",
+                    "selector": "button[data-language-id='1'][data-track-key='de'][data-provider-name='Vidmoly'][data-play-url]",
                     "part": "attr",
                     "attr": "data-play-url",
                     "transforms": [
@@ -406,5 +502,5 @@
       ]
     }
   },
-  "releaseNotes": "AniWorld redesigned its website and moved its search, title and episode pages, so search had stopped working. This update follows the new pages. Your saved shows and episodes keep working because AniWorld kept the same show names in its links. Search now lists only shows, not forum threads. Playback still uses the Vidmoly player only: German subtitles first, English subtitles as a backup. German Dub is not included. Episodes that AniWorld offers only on other players will not play. Tested on 10 Dec 2026 with 20 well-known shows: 19 were found and 10 of those played. Very long shows such as One Piece may not load their episode list. We did not check visible captions, the spoken language, offline downloads or playback on a real device."
+  "releaseNotes": "New: German Dub. AniWorld lists German Dub, German Sub and English Sub as separate players on each episode. The new Dub option plays only AniWorld's German Dub (Deutsch · Synchron) on the Vidmoly player. Dub never plays a Sub video and Sub never plays a Dub video: if the German Dub player is missing, the episode does not play in Dub. Dub is offered for shows whose AniWorld page lists German Dub and that have at most 7 season tabs (Filme counts as one). Longer shows such as Bleach, Dragon Ball Z, My Hero Academia, Naruto Shippuden and One Piece get no Dub option yet, because loading both lists would go over the app's size limit for episode lists. On a show with Dub, every episode shows the Dub option, even where AniWorld has no German Dub on Vidmoly for that episode; those episodes will not play in Dub. Episode lists for shows with Dub take about twice as many page loads. Your saved shows and progress keep working. Tested on 28 Dec 2026 with 30 shows (first and middle episode): Dub played in 34 of 46 episodes where AniWorld has German Dub, and in all 34 where the app offered Dub and AniWorld had it on Vidmoly, always from the German Dub player. Sub played in 15 of 58, the same as before: Vidmoly has removed many Sub videos. We did not check the spoken language by ear, captions, downloads or playback on a real device."
 }
