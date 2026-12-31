@@ -3,7 +3,7 @@
   "id": "aniworld-expansion",
   "familyID": "aniworld-expansion",
   "name": "AniWorld",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "minimumAppVersion": "2.0.36",
   "requiredEngineFeatures": [
     "mapped-episode-panels-v1",
@@ -190,7 +190,7 @@
         },
         "maxPanels": 50,
         "items": {
-          "collection": "tr.episode-row[onclick*='/episode-']",
+          "collection": "tr.episode-row[onclick*='/episode-']:has(.episode-watch-cell img)",
           "fields": {
             "episodeNumber": {
               "selector": "tr",
@@ -469,7 +469,7 @@
             "type": "none"
           },
           "items": {
-            "collection": "a.v2-poster[href^='/anime/']:not([href*='/staffel-']):has(.v2-poster__title[title])",
+            "collection": "section:not([aria-labelledby='v2-new-title']) a.v2-poster[href^='/anime/']:not([href*='/staffel-']):has(.v2-poster__title[title])",
             "fields": {
               "sourceID": {
                 "selector": "a",
@@ -502,5 +502,5 @@
       ]
     }
   },
-  "releaseNotes": "New: German Dub. AniWorld lists German Dub, German Sub and English Sub as separate players on each episode. The new Dub option plays only AniWorld's German Dub (Deutsch · Synchron) on the Vidmoly player. Dub never plays a Sub video and Sub never plays a Dub video: if the German Dub player is missing, the episode does not play in Dub. Dub is offered for shows whose AniWorld page lists German Dub and that have at most 7 season tabs (Filme counts as one). Longer shows such as Bleach, Dragon Ball Z, My Hero Academia, Naruto Shippuden and One Piece get no Dub option yet, because loading both lists would go over the app's size limit for episode lists. On a show with Dub, every episode shows the Dub option, even where AniWorld has no German Dub on Vidmoly for that episode; those episodes will not play in Dub. Episode lists for shows with Dub take about twice as many page loads. Your saved shows and progress keep working. Tested on 28 Dec 2026 with 30 shows (first and middle episode): Dub played in 34 of 46 episodes where AniWorld has German Dub, and in all 34 where the app offered Dub and AniWorld had it on Vidmoly, always from the German Dub player. Sub played in 15 of 58, the same as before: Vidmoly has removed many Sub videos. We did not check the spoken language by ear, captions, downloads or playback on a real device."
+  "releaseNotes": "Episodes that AniWorld has not released yet are no longer listed. Before, the app showed them and they could not play. An episode now appears once AniWorld has at least one video player for it. Shows with nothing released yet have no episodes in the app until then. The Home row no longer includes AniWorld's list of newly added shows, because most of those are not out yet; Search still finds them. Your saved shows and progress keep working."
 }
