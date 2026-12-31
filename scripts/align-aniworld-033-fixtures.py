@@ -30,6 +30,42 @@ BUTTONS_034 = [
     (["sub"], "button[data-language-id='2'][data-track-key='ja+en'][data-provider-name='Vidmoly'][data-play-url]", 1),
     (["dub"], "button[data-language-id='1'][data-track-key='de'][data-provider-name='Vidmoly'][data-play-url]", 0),
 ]
+# Reviewed 0.3.5: hides episodes AniWorld lists without any video player (not released yet) and leaves
+# the "new on AniWorld" row out of Home. It must equal published 0.3.4 except version, releaseNotes
+# and the two selectors below.
+REVIEWED_035_SHA = "b7805e526bcb14cfa3ce8f3f3219b88db8b66638e851d6b10692c547a49ac13b"
+ROWS_034 = "tr.episode-row[onclick*='/episode-']"
+ROWS_035 = ROWS_034 + ":has(.episode-watch-cell img)"
+POSTERS_034 = "a.v2-poster[href^='/anime/']:not([href*='/staffel-']):has(.v2-poster__title[title])"
+POSTERS_035 = "section:not([aria-labelledby='v2-new-title']) " + POSTERS_034
+if hashlib.sha256(candidate).hexdigest() == REVIEWED_035_SHA:
+    published_raw = (Path(__file__).resolve().parent.parent / "connectors/aniworld-expansion/releases"
+                     / REVIEWED_034_SHA / "connector.json").read_bytes()
+    if hashlib.sha256(published_raw).hexdigest() != REVIEWED_034_SHA:
+        raise SystemExit("Published AniWorld 0.3.4 release bytes changed")
+    expected = json.loads(published_raw)
+    if (expected.get("version") != "0.3.4" or manifest.get("version") != "0.3.5"
+            or expected["operations"]["episodes"]["panels"]["items"]["collection"] != ROWS_034
+            or expected["operations"]["discovery"]["sections"][0]["items"]["collection"] != POSTERS_034):
+        raise SystemExit("AniWorld candidate differs from the reviewed 0.3.5 release")
+    for key in ("version", "releaseNotes"):
+        expected[key] = manifest[key]
+    expected["operations"]["episodes"]["panels"]["items"]["collection"] = ROWS_035
+    expected["operations"]["discovery"]["sections"][0]["items"]["collection"] = POSTERS_035
+    if json.dumps(expected, sort_keys=True) != json.dumps(manifest, sort_keys=True):
+        raise SystemExit("AniWorld 0.3.5 changes more than the two reviewed selectors")
+    path = root / "VireoCore/Tests/VireoCoreTests/DynamicMediaPolicyTests.swift"
+    source = path.read_text()
+    old = '''            "aniworld-expansion": [
+                "29452d11051e21263d4cf344b8020099aecb000976120ce730f31326fe5c0e66"
+            ]'''
+    new = old.replace('e66"\n', 'e66",\n                "' + REVIEWED_035_SHA + '"\n')
+    if source.count(old) != 1 or new == old:
+        raise SystemExit("Pinned AniWorld policy fixture changed; manual review required")
+    path.write_text(source.replace(old, new))
+    print("Added reviewed AniWorld 0.3.5 artifact hash; policy and feature assertions retained")
+    raise SystemExit(0)
+
 if hashlib.sha256(candidate).hexdigest() == REVIEWED_034_SHA:
     published_raw = (Path(__file__).resolve().parent.parent / "connectors/aniworld-expansion/releases"
                      / reviewed_sha / "connector.json").read_bytes()
